@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 from numbers import Real
 from pathlib import Path
@@ -52,14 +52,25 @@ def _build_sheet_payload(
                 max_col = max(max_col, c)
 
     headers = [f'欄位 {i + 1}' for i in range(max_col) if (i + 1) not in hidden_display_cols]
-    rows = []
+    tables = []
+    current_table_title = "預設"
+    current_table_rows = []
     formulas = {}
     cell_values = {}
     input_cells = []
     percent_cells = []
 
     for r in range(1, max_row + 1):
+        a_val = ws_value.cell(r, 1).value
+        if a_val is not None and str(a_val).strip() != '':
+            new_title = str(a_val).strip()
+            if current_table_rows:
+                tables.append({'title': current_table_title, 'rows': current_table_rows})
+                current_table_rows = []
+            current_table_title = new_title
+
         row_cells = []
+        is_empty_row = True
         for c in range(1, max_col + 1):
             cell_f = ws_formula.cell(r, c)
             cell_v = ws_value.cell(r, c)
@@ -80,6 +91,9 @@ def _build_sheet_payload(
             if is_percent:
                 percent_cells.append(addr)
 
+            if raw_value is not None and str(raw_value).strip() != '':
+                is_empty_row = False
+
             if c not in hidden_display_cols:
                 row_cells.append(
                     {
@@ -91,13 +105,17 @@ def _build_sheet_payload(
                     }
                 )
 
-        rows.append(row_cells)
+        if not is_empty_row:
+            current_table_rows.append(row_cells)
+
+    if current_table_rows:
+        tables.append({'title': current_table_title, 'rows': current_table_rows})
 
     return {
         'key': sheet_key,
         'title': title,
         'headers': headers,
-        'rows': rows,
+        'tables': tables,
         'engine': {
             'key': sheet_key,
             'title': title,
