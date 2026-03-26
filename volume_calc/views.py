@@ -172,8 +172,8 @@ def _load_building_mass_data(excel_path: Path):
     wb_value = load_workbook(excel_path, data_only=True)
 
     sheet_defs = [
-        (2, 'taipei', '北市建築量體', {8, 9}),
-        (3, 'new_taipei', '新北建築量體', {8, 9, 10}),
+        (2, 'taipei', '北市建築量體', {1, 8, 9}),
+        (3, 'new_taipei', '新北建築量體', {1, 8, 9, 10}),
     ]
 
     sheets = []
