@@ -128,6 +128,57 @@ function createVolumeCalculator() {
             this.volumeRatioPercent = getInitialNumericInput(defaults.volumeRatio * 100);
             this.activeRightTab = "limits";
             this.rules = createDefaultRules();
+        },
+        init() {
+            const syncToEngine = (type, val) => {
+                const engine = window.__buildingMassEngine;
+                if (!engine) return;
+                
+                const dict = {
+                    baseArea: [
+                        '可申請獎勵上限!B2', '都更獎勵(北市)!E1', '都更獎勵(北市)!F1',
+                        'taipei!C4', 'taipei!C6', 'taipei!C8', 'taipei!C10', 'taipei!C13',
+                        'new_taipei!C4', 'new_taipei!C6', 'new_taipei!C8', 'new_taipei!C10', 'new_taipei!C13'
+                    ],
+                    originalVolume: [
+                        '可申請獎勵上限!B3'
+                    ],
+                    volumeRatio: [
+                        '可申請獎勵上限!B5', '都更獎勵(北市)!E2', '都更獎勵(北市)!F2',
+                        'taipei!E5', 'taipei!E6', 'taipei!E7', 'taipei!E8', 'taipei!E14', 'taipei!E17',
+                        'new_taipei!E5', 'new_taipei!E6', 'new_taipei!E7', 'new_taipei!E8', 'new_taipei!E14', 'new_taipei!E17'
+                    ]
+                };
+
+                const targets = dict[type] || [];
+                targets.forEach(addr => {
+                    if (addr.startsWith('taipei!') || addr.startsWith('new_taipei!')) {
+                        const [sKey, cAddr] = addr.split('!');
+                        if (engine.runtimeValues[sKey]) {
+                            engine.runtimeValues[sKey][cAddr] = val;
+                        }
+                    } else {
+                        engine.externalValues[addr] = val;
+                    }
+                });
+
+                engine.recalculateAll();
+                engine.renderAll();
+            };
+
+            const forceSync = () => {
+                syncToEngine('baseArea', Number(this.baseArea) || 0);
+                syncToEngine('originalVolume', Number(this.originalVolume) || 0);
+                syncToEngine('volumeRatio', (Number(this.volumeRatioPercent) || 0) / 100);
+            };
+            window.__syncAlpineToEngine = forceSync;
+            if (window.__buildingMassEngine) {
+                forceSync();
+            }
+
+            this.$watch('baseArea', (val) => syncToEngine('baseArea', Number(val) || 0));
+            this.$watch('originalVolume', (val) => syncToEngine('originalVolume', Number(val) || 0));
+            this.$watch('volumeRatioPercent', (val) => syncToEngine('volumeRatio', (Number(val) || 0) / 100));
         }
     };
 }
@@ -151,18 +202,30 @@ class BuildingMassFormulaEngine {
         this.runtimeValues[sheetKey][address] = isPercent ? normalized / 100 : normalized;
         this.recalculateSheet(sheetKey);
     }
-    renderSheet(sheetKey) {
+        renderSheet(sheetKey) {
         const sheet = this.sheets[sheetKey];
         if (!sheet) {
             return;
         }
         Object.keys(this.runtimeValues[sheetKey]).forEach((address) => {
             const value = this.runtimeValues[sheetKey][address];
-            const text = this.formatDisplay(value, this.isPercentCell(sheetKey, address));
-            const selector = `span[data-sheet-key="${sheetKey}"][data-cell-address="${address}"]`;
-            const node = document.querySelector(selector);
-            if (node) {
-                node.textContent = text;
+            const isPct = this.isPercentCell(sheetKey, address);
+            const text = this.formatDisplay(value, isPct);
+            
+            // Update span
+            const spanNode = document.querySelector(`span[data-sheet-key="${sheetKey}"][data-cell-address="${address}"]`);
+            if (spanNode) {
+                spanNode.textContent = text;
+            }
+            
+            // Update input
+            const inputNode = document.querySelector(`input[data-sheet-key="${sheetKey}"][data-cell-address="${address}"]`);
+            if (inputNode && document.activeElement !== inputNode) {
+                if (isPct) {
+                    inputNode.value = (Number(value) * 100).toFixed(2);
+                } else {
+                    inputNode.value = Number(value).toFixed(2);
+                }
             }
         });
     }
@@ -365,6 +428,9 @@ class BuildingMassFormulaEngine {
             return "";
         }
         if (typeof value === "number") {
+            if (Number.isNaN(value) || !Number.isFinite(value)) {
+                return isPercent ? "0.00%" : "0.00";
+            }
             if (isPercent) {
                 return `${(value * 100).toFixed(2)}%`;
             }
@@ -374,7 +440,14 @@ class BuildingMassFormulaEngine {
             return value.toFixed(2);
         }
         const parsed = Number(value);
-        if (!Number.isNaN(parsed) && `${value}`.trim() !== "") {
+        if (Number.isNaN(parsed) || !Number.isFinite(parsed)) {
+            const strVal = `${value}`.trim();
+            if (strVal === "NaN" || strVal === "Infinity" || strVal === "-Infinity" || strVal.startsWith("#DIV/0") || strVal.startsWith("#NUM") || strVal.startsWith("#VALUE")) {
+                return isPercent ? "0.00%" : "0.00";
+            }
+            return `${value}`;
+        }
+        if (`${value}`.trim() !== "") {
             if (isPercent) {
                 return `${(parsed * 100).toFixed(2)}%`;
             }
@@ -393,8 +466,15 @@ function initBuildingMassEngine() {
     }
     const payload = JSON.parse(node.textContent);
     const engine = new BuildingMassFormulaEngine(payload);
-    engine.recalculateAll();
-    engine.renderAll();
+    window.__buildingMassEngine = engine; // Expose to Alpine.js
+    
+    if (typeof window.__syncAlpineToEngine === 'function') {
+        window.__syncAlpineToEngine();
+    } else {
+        engine.recalculateAll();
+        engine.renderAll();
+    }
+    
     const inputs = document.querySelectorAll("input[data-sheet-key][data-cell-address]");
     inputs.forEach((input) => {
         input.addEventListener("input", () => {

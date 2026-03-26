@@ -1,4 +1,4 @@
-﻿{% extends 'SinoTemplate/base.html' %}
+{% extends 'SinoTemplate/base.html' %}
 {% load static %}
 
 {% block main_block %}
@@ -778,7 +778,7 @@
     };
 </script>
 {{ building_mass_engine|json_script:"building-mass-engine-data" }}
-<script src="{% static 'volume_calc/js/calculator.js' %}"></script>
+<script src="{% static 'volume_calc/js/calculator.js' %}?v=4"></script>
 
 {% endblock %}
 

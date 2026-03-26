@@ -105,11 +105,49 @@ def _build_sheet_payload(
                     }
                 )
 
+        # Apply specific user overrides for the Building Volume sheets
+        if sheet_key in ('taipei', 'new_taipei'):
+            row_label = str(ws_value.cell(r, 2).value or '')
+            
+            # Rule 1: Delete "土地使用分區2"
+            if '土地使用分區2' in row_label:
+                continue
+                
+            # Rule 2: Rename "土地使用分區1" to "土地使用分區" and zero out 45% and 80%
+            if '土地使用分區1' in row_label:
+                for cell in row_cells:
+                    if '土地使用分區1' in cell['display']:
+                        cell['display'] = cell['display'].replace('土地使用分區1', '土地使用分區')
+                        if cell['address'] in cell_values and isinstance(cell_values[cell['address']], str):
+                            cell_values[cell['address']] = cell_values[cell['address']].replace('土地使用分區1', '土地使用分區')
+                
+                for c_idx in range(1, max_col + 1):
+                    addr = ws_value.cell(r, c_idx).coordinate
+                    val = cell_values.get(addr)
+                    if isinstance(val, (int, float)) and (abs(val - 0.45) < 0.0001 or abs(val - 0.8) < 0.0001):
+                        cell_values[addr] = 0
+                        for cell in row_cells:
+                            if cell['address'] == addr:
+                                cell['display'] = '0.00%' if cell['is_percent'] else '0'
+                        
+            # Rule 3: Change Statutory Building Coverage Ratio default from 0.45 (45.00%) to 0.00%
+            if '法定建蔽率/容積率' in row_label:
+                for c_idx in range(1, max_col + 1):
+                    addr = ws_value.cell(r, c_idx).coordinate
+                    if isinstance(cell_values.get(addr), (int, float)) and abs(cell_values[addr] - 0.45) < 0.0001:
+                        cell_values[addr] = 0
+                        for cell in row_cells:
+                            if cell['address'] == addr:
+                                cell['display'] = '0.00%' if cell['is_percent'] else '0'
+
         if not is_empty_row:
             current_table_rows.append(row_cells)
 
     if current_table_rows:
         tables.append({'title': current_table_title, 'rows': current_table_rows})
+
+    # Remove the specific card requested by user
+    tables = [t for t in tables if t['title'].replace(" ", "") != '建築量體分析表']
 
     return {
         'key': sheet_key,
