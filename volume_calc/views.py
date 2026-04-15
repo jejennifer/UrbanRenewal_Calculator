@@ -149,6 +149,18 @@ def _build_sheet_payload(
     # Remove the specific card requested by user
     tables = [t for t in tables if t['title'].replace(" ", "") != '建築量體分析表']
 
+    # Remove the "量體分析項目" header-only card (it just contains column titles)
+    tables = [t for t in tables if t['title'].replace(" ", "").replace("\u3000", "") != '量體分析項目']
+
+    # Cards that should display column headers matching the Excel header row
+    cards_with_headers = {'建築基地', '允建總容積', '地上層建築面積', '地下層建築面積'}
+    column_headers = ['項目', '平方公尺', '坪', '其他/合計', '', '計算式說明']
+    for table in tables:
+        if table['title'] in cards_with_headers:
+            table['column_headers'] = column_headers
+        else:
+            table['column_headers'] = []
+
     return {
         'key': sheet_key,
         'title': title,
