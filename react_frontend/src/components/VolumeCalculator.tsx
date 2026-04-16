@@ -397,25 +397,119 @@ const VolumeCalculator: React.FC = () => {
             {activeRightTab === 'urban' && (
               <div className="product-card overflow-hidden rounded-xl">
                 <div className="overflow-x-auto">
-                  <table className="min-w-full table-auto divide-y divide-gray-200 text-sm">
+                  <table className="urban-reward-table w-full table-fixed divide-y divide-gray-200 text-sm">
+                    <colgroup>
+                      <col className="w-10" />
+                      <col className="w-28" />
+                      <col className="w-48" />
+                      <col />
+                      <col className="w-36" />
+                      <col className="w-32" />
+                      <col />
+                    </colgroup>
                     <thead className="bg-slate-50">
                       <tr>
-                        {['法規', '獎勵項目', '子項', '獎勵基準', '擬申請獎勵值', '獎勵面積(㎡)', '核計說明'].map((h) => (
-                          <th key={h} className="px-4 py-3 text-center text-xs font-medium tracking-wider text-slate-500">{h}</th>
-                        ))}
+                        <th rowSpan={2} className="urban-law-header px-4 py-3 text-center text-xs font-medium tracking-wider text-slate-500">法規</th>
+                        <th rowSpan={2} colSpan={2} className="px-4 py-3 text-center text-xs font-medium tracking-wider text-slate-500">獎勵項目</th>
+                        <th rowSpan={2} className="px-4 py-3 text-center text-xs font-medium tracking-wider text-slate-500">獎勵基準</th>
+                        <th colSpan={2} className="px-4 py-3 text-center text-xs font-medium tracking-wider text-slate-500">擬申請獎勵值</th>
+                        <th rowSpan={2} className="px-4 py-3 text-center text-xs font-medium tracking-wider text-slate-500">核計說明</th>
+                      </tr>
+                      <tr>
+                        <th className="urban-apply-header px-4 py-3 text-center text-xs font-medium tracking-wider text-slate-500">獎勵額度(%)</th>
+                        <th className="urban-apply-header px-4 py-3 text-center text-xs font-medium tracking-wider text-slate-500">獎勵面積(㎡)</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200 bg-white">
                       {URBAN_SHEET_ROWS.map((row) => {
                         const percent = getUrbanPercent(row, rules, subtotal1, subtotal2, urbanTotal, todTotal, grandTotal);
                         const area = statutoryVolume * percent;
+                        const mergeSubtotalBlankStandard = Boolean(row.isSubtotal && !row.standard);
+                        const mergeUrbanTotalBlankStandard = row.row === 30 && !row.standard;
                         return (
-                          <tr key={row.row} className={row.isSubtotal || row.isTotal ? 'bg-slate-50' : 'hover:bg-slate-50'}>
-                            <td className="px-4 py-3 align-top text-xs font-medium text-slate-900">{row.law}</td>
-                            <td className="px-4 py-3 align-top text-xs font-medium text-slate-700">{row.item}</td>
-                            <td className="px-4 py-3 align-top text-xs text-slate-700">{row.subItem}</td>
-                            <td className="px-4 py-3 align-top text-xs leading-relaxed text-slate-600">{row.standard}</td>
-                            <td className="px-4 py-3 align-top text-xs">
+                          <tr key={row.row} className={`${row.isSubtotal || row.isTotal ? 'bg-slate-50' : 'hover:bg-slate-50'} ${row.row >= 27 && row.row < 29 ? 'urban-implementation-row' : ''}`}>
+                            {row.row === 6 && (
+                              <td
+                                rowSpan={URBAN_SHEET_ROWS.filter((item) => item.row >= 6 && item.row < 20).length}
+                                className="px-4 py-3 align-middle text-center text-xs font-medium text-slate-900"
+                              >
+                                <span className="vertical-label">都市更新建築容積獎勵辦法</span>
+                              </td>
+                            )}
+                            {row.row === 20 && (
+                              <td
+                                rowSpan={URBAN_SHEET_ROWS.filter((item) => item.row >= 20 && item.row < 30).length}
+                                className="px-4 py-3 align-middle text-center text-xs font-medium text-slate-900"
+                              >
+                                <span className="vertical-label">臺北市都市更新建築容積獎勵辦法</span>
+                              </td>
+                            )}
+                            {row.row === 32 && (
+                              <td
+                                colSpan={2}
+                                rowSpan={URBAN_SHEET_ROWS.filter((item) => item.row >= 32 && item.row < 38).length}
+                                className="px-4 py-3 align-middle text-center text-xs font-medium text-slate-900"
+                              >
+                                <span className="vertical-label">臺北市大眾運輸導向(TOD)開發許可獎勵</span>
+                              </td>
+                            )}
+                            {(row.row < 6 || row.row === 40) && (
+                              <td className="px-4 py-3 align-top text-xs font-medium text-slate-900">{row.law}</td>
+                            )}
+                            {row.row === 30 || row.row === 31 || row.row === 38 || row.row === 39 ? (
+                              <td colSpan={mergeUrbanTotalBlankStandard ? 4 : 3} className={`px-4 py-3 align-middle text-center text-xs font-medium text-slate-700 ${row.row === 31 ? 'whitespace-nowrap' : ''}`}>
+                                {row.law}
+                              </td>
+                            ) : row.row === 32 ? (
+                              <td className="px-4 py-3 align-middle text-center text-xs text-slate-700 whitespace-nowrap">{row.subItem}</td>
+                            ) : row.row === 37 ? (
+                              <td colSpan={mergeSubtotalBlankStandard ? 2 : 1} className="px-4 py-3 align-middle text-center text-xs font-medium text-slate-700">
+                                {row.subItem}
+                              </td>
+                            ) : row.row > 32 && row.row < 38 ? (
+                              <td className="px-4 py-3 align-middle text-center text-xs text-slate-700 whitespace-nowrap">{row.subItem}</td>
+                            ) : row.row === 20 ? (
+                              <>
+                                <td
+                                  rowSpan={URBAN_SHEET_ROWS.filter((item) => item.row >= 20 && item.row < 26).length}
+                                  className="px-4 py-3 align-middle text-center text-xs font-medium text-slate-700"
+                                >
+                                  <span className="vertical-label urban-section-label">{row.item}</span>
+                                </td>
+                                <td className="px-4 py-3 align-middle text-center text-xs text-slate-700 whitespace-nowrap">{row.subItem}</td>
+                              </>
+                            ) : row.row > 20 && row.row < 26 ? (
+                              <td className="px-4 py-3 align-middle text-center text-xs text-slate-700 whitespace-nowrap">{row.subItem}</td>
+                            ) : row.row === 26 ? (
+                              <td colSpan={2} className="px-4 py-3 align-middle text-center text-xs font-medium text-slate-700">
+                                {row.item}
+                              </td>
+                            ) : row.row === 27 ? (
+                              <>
+                                <td
+                                  rowSpan={URBAN_SHEET_ROWS.filter((item) => item.row >= 27 && item.row < 29).length}
+                                  className="px-4 py-3 align-middle text-center text-xs font-medium text-slate-700"
+                                >
+                                  <span className="vertical-label urban-section-label">{row.item}</span>
+                                </td>
+                                <td className="px-4 py-3 align-middle text-center text-xs text-slate-700 whitespace-nowrap">{row.subItem}</td>
+                              </>
+                            ) : row.row > 27 && row.row < 29 ? (
+                              <td className="px-4 py-3 align-middle text-center text-xs text-slate-700 whitespace-nowrap">{row.subItem}</td>
+                            ) : (row.row >= 6 && row.row <= 18) || row.isSubtotal || row.isTotal ? (
+                              <td colSpan={mergeSubtotalBlankStandard ? 3 : 2} className="px-4 py-3 align-middle text-center text-xs font-medium text-slate-700">
+                                {row.item}
+                              </td>
+                            ) : (
+                              <>
+                                <td className="px-4 py-3 align-top text-xs font-medium text-slate-700">{row.item}</td>
+                                <td className="px-4 py-3 align-top text-xs text-slate-700">{row.subItem}</td>
+                              </>
+                            )}
+                            {!mergeSubtotalBlankStandard && !mergeUrbanTotalBlankStandard && (
+                              <td className="urban-standard-cell px-4 py-3 align-top text-xs leading-relaxed text-slate-600">{row.standard}</td>
+                            )}
+                            <td className="urban-reward-value-cell px-4 py-3 align-middle text-xs">
                               {row.ruleKey ? (
                                 row.options ? (
                                   <select value={rules[row.ruleKey]} onChange={(e) => handleRuleChange(row.ruleKey as RuleKey, e.target.value)} className="block w-full rounded-md border-gray-300 text-center shadow-sm focus:border-primary focus:ring-primary sm:text-sm">
@@ -424,14 +518,14 @@ const VolumeCalculator: React.FC = () => {
                                     ))}
                                   </select>
                                 ) : (
-                                  <input type="number" step="0.01" value={rules[row.ruleKey]} onChange={(e) => handleRuleChange(row.ruleKey as RuleKey, e.target.value)} className="block w-full rounded-md border-gray-300 px-3 py-2 text-right shadow-sm focus:border-primary focus:ring-primary sm:text-sm" />
+                                  <input type="number" step="0.01" value={rules[row.ruleKey]} onChange={(e) => handleRuleChange(row.ruleKey as RuleKey, e.target.value)} className="block w-full rounded-md border-gray-300 px-3 py-2 text-center shadow-sm focus:border-primary focus:ring-primary sm:text-sm" />
                                 )
                               ) : (
                                 <div className="text-center font-semibold text-slate-700">{formatPercent(percent)}</div>
                               )}
                             </td>
-                            <td className="px-4 py-3 align-top text-right text-xs font-semibold text-slate-900">{formatSmart(area)}</td>
-                            <td className="px-4 py-3 align-top text-xs leading-relaxed text-slate-500">{row.calcNote}</td>
+                            <td className="urban-reward-area-cell px-4 py-3 align-middle text-center text-xs font-semibold text-slate-900">{formatSmart(area)}</td>
+                            <td className="urban-calc-note-cell px-4 py-3 align-top text-left text-xs leading-relaxed text-slate-500">{row.calcNote}</td>
                           </tr>
                         );
                       })}
@@ -439,14 +533,14 @@ const VolumeCalculator: React.FC = () => {
                   </table>
                 </div>
                 <div className="flex items-center justify-between rounded-b-xl border-t border-indigo-700 bg-indigo-600 px-6 py-4 text-white">
-                  <span className="font-semibold">表單合計</span>
+                  <span className="font-semibold">合計</span>
                   <div className="flex items-center gap-8 text-right">
                     <div>
-                      <div className="text-xs text-indigo-100">獎勵值總和</div>
+                      <div className="text-xs text-indigo-100">獎勵額度(%)</div>
                       <div className="text-2xl font-bold tracking-tight">{formatPercent(totalRewardPercent)}</div>
                     </div>
                     <div>
-                      <div className="text-xs text-indigo-100">獎勵面積</div>
+                      <div className="text-xs text-indigo-100">獎勵面積(㎡)</div>
                       <div className="text-2xl font-bold tracking-tight">{formatSmart(totalRewardArea)} ㎡</div>
                     </div>
                   </div>

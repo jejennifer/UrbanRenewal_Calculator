@@ -112,17 +112,17 @@ export const URBAN_SHEET_ROWS: UrbanSheetRow[] = [
   { row: 27, law: '', item: '三、有助於都市更新事業之實施', subItem: '促進都市更新(一)', standard: '提供經費予本市都市更新基金，有助於推動都市更新事業之實施，依公式換算獎勵容積。', defaultPercent: 0, calcNote: '視個案狀況。', uiNote: '獎勵值填空', ruleKey: 'rule_27' },
   { row: 28, law: '', item: '', subItem: '促進都市更新(二)', standard: '更新單元內現有合法建築物屋齡達30年以上且條件符合者，四層給2%、五層給4%。', defaultPercent: 0.02, calcNote: '暫以四層樓且無設置電梯、法停低於戶數7/10以下估算。', uiNote: '獎勵值下拉表單（2%、4%）', ruleKey: 'rule_28', options: [0, 0.02, 0.04] },
   { row: 29, law: '', item: '小計', subItem: '', standard: '', defaultPercent: 0.07, calcNote: '', uiNote: '', isSubtotal: true },
-  { row: 30, law: '都更容獎總計', item: '', subItem: '', standard: '上限為法定容積50%或原建築容積+法定容積30%。', defaultPercent: 0.37, calcNote: '', uiNote: '', isTotal: true },
+  { row: 30, law: '都更容獎總計', item: '', subItem: '', standard: '', defaultPercent: 0.37, calcNote: '上限為法定容積50%或原建築容積+法定容積30%。', uiNote: '', isTotal: true },
   { row: 31, law: '臺北市防災型都市更新細部計畫', item: '', subItem: '', standard: '民國63年以前之建物，或經結構安全性能評估結果ID值小於0.35之建築物，依各建築物原建築基地面積計算獎勵值。', defaultPercent: 0.3, calcNote: '視個案狀況，由結構技師評估。', uiNote: '獎勵值填空', ruleKey: 'rule_31' },
   { row: 32, law: '臺北市大眾運輸導向(TOD)開發許可獎勵', item: '', subItem: '△D1', standard: '移設捷運設施或增設捷運出入口，容積獎勵按設施所占樓地板面積換算。', defaultPercent: 0, calcNote: '視個案狀況及基地區位。', uiNote: '獎勵值填空', ruleKey: 'rule_32' },
   { row: 33, law: '', item: '', subItem: '△D2', standard: '設置自行車轉乘停放空間，依實際留設面積給予容積獎勵。', defaultPercent: 0, calcNote: '基地提供公共自行車或公眾使用一般自行車停車空間時可評估。', uiNote: '獎勵值填空', ruleKey: 'rule_33' },
   { row: 34, law: '', item: '', subItem: '△D3', standard: '留設友善人行空間，標準級與進階級擇一，依符合項次可申請不同級距獎勵。', defaultPercent: 0, calcNote: '視個案狀況與建築師設計內容而定。', uiNote: '獎勵值填空', ruleKey: 'rule_34' },
   { row: 35, law: '', item: '', subItem: '△D4', standard: '回饋公益設施空間。', defaultPercent: 0, calcNote: '', uiNote: '獎勵值填空', ruleKey: 'rule_35' },
   { row: 36, law: '', item: '', subItem: '△D5', standard: '繳納代金（應繳納本容積獎勵值50%之回饋代金）。', defaultPercent: 0, calcNote: '', uiNote: '獎勵值填空', ruleKey: 'rule_36' },
-  { row: 37, law: '', item: '', subItem: '小計', standard: 'TOD上限依場站級別而異。', defaultPercent: 0, calcNote: '', uiNote: '', isSubtotal: true },
+  { row: 37, law: '', item: '', subItem: '小計', standard: '', defaultPercent: 0, calcNote: '上限為第一級場站核心區(30%)、一般區(15%)；第二級場站核心區(20%)、一般區(10%)', uiNote: '', isSubtotal: true },
   { row: 38, law: '容積移轉', item: '', subItem: '', standard: '上限為基準容積30%，實施都市更新地區、整體開發地區或面臨永久性空地可酌增至40%。', defaultPercent: 0, calcNote: '視個案狀況與設計內容而定。', uiNote: '獎勵值填空', ruleKey: 'rule_38' },
   { row: 39, law: '增額容積', item: '', subItem: '', standard: '一般區上限為基準容積40%，核心區上限為基準容積50%。', defaultPercent: 0, calcNote: '視個案狀況與設計內容而定。', uiNote: '獎勵值填空', ruleKey: 'rule_39' },
-  { row: 40, law: '合計', item: '', subItem: '', standard: '', defaultPercent: 0.37, calcNote: '', uiNote: '', isTotal: true },
+  // { row: 40, law: '合計', item: '', subItem: '', standard: '', defaultPercent: 0.37, calcNote: '', uiNote: '', isTotal: true },
 ];
 
 export const BUILDING_SHEET_ROWS: BuildingSheetRow[] = [

@@ -85,7 +85,27 @@ body {
   white-space: nowrap;
   text-align: center;
   display: inline-block;
-  margin: 0 auto;
+  margin: auto;
+}
+
+.urban-reward-table td .vertical-label {
+  display: block;
+  left: 50%;
+  margin: 0;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.urban-reward-table td:has(.vertical-label) {
+  padding: 0 !important;
+  position: relative;
+  text-align: center !important;
+  vertical-align: middle !important;
+}
+
+.urban-implementation-row {
+  height: 10rem;
 }
 
 /* Custom table border logic from original CSS */
@@ -93,4 +113,40 @@ body {
 .urban-reward-table td {
   border-left: 1px solid rgb(226 232 240);
   border-right: 1px solid rgb(226 232 240);
+}
+
+.urban-apply-header {
+  white-space: nowrap;
+}
+
+.urban-law-header {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.urban-reward-table th:nth-child(2) {
+  white-space: nowrap;
+}
+
+.urban-standard-cell {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.urban-reward-value-cell,
+.urban-reward-area-cell {
+  text-align: center !important;
+  vertical-align: middle !important;
+}
+
+.urban-reward-value-cell input,
+.urban-reward-value-cell select {
+  text-align: center !important;
+}
+
+.urban-calc-note-cell {
+  text-align: left !important;
 }
