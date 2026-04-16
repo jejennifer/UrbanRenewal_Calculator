@@ -363,16 +363,16 @@ const VolumeCalculator: React.FC = () => {
                   <table className="min-w-full divide-y divide-gray-200 text-sm">
                     <thead className="bg-slate-50">
                       <tr>
-                        {['試算上限', '原允建總容積', '法定容積', '係數', '總容積上限', '可申請獎勵', '說明'].map((h) => (
+                        {['法規規定項目', '原容積', '法定容積', '獎勵加成', '允建上限總容積', '本案可申請', '說明'].map((h) => (
                           <th key={h} className="px-6 py-3 text-left font-medium tracking-wider text-slate-500">{h}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200 bg-white">
                       {[
-                        ['原允建總容積 1.2 倍', capOneTotal, capOneApply, 1.2, '乘以 1.2'],
-                        ['原允建總容積 + 法定容積 0.3 倍', capTwoTotal, capTwoApply, 0.3, '加計 30%'],
-                        ['法定容積 1.5 倍', capThreeTotal, capThreeApply, 1.5, '法定 150%'],
+                        ['1.2倍原容積', capOneTotal, capOneApply, 1.2, '乘以 1.2'],
+                        ['原容積+0.3倍法定容積', capTwoTotal, capTwoApply, 0.3, '加計 30%'],
+                        ['法定容積+0.5倍法定容積', capThreeTotal, capThreeApply, 0.5, '法定 150%'],
                       ].map(([name, total, apply, factor, note]) => (
                         <tr key={String(name)} className="hover:bg-slate-50">
                           <td className="px-6 py-4 font-medium text-slate-900">{name}</td>
@@ -388,7 +388,7 @@ const VolumeCalculator: React.FC = () => {
                   </table>
                 </div>
                 <div className="flex items-center justify-between border-t border-gray-200 bg-slate-100 px-6 py-4">
-                  <span className="text-sm font-semibold text-slate-700">最大可申請獎勵值</span>
+                  <span className="text-sm font-semibold text-slate-700">合計允建容積上限(本案可申請)</span>
                   <span className="text-xl font-bold text-slate-900">{formatSmart(maxAllowedReward)} ㎡</span>
                 </div>
               </div>
@@ -400,7 +400,7 @@ const VolumeCalculator: React.FC = () => {
                   <table className="min-w-full table-auto divide-y divide-gray-200 text-sm">
                     <thead className="bg-slate-50">
                       <tr>
-                        {['法規', '獎勵項目', '子項', '獎勵基準', '擬申請獎勵值', '獎勵面積(㎡)', '核計說明', '備註'].map((h) => (
+                        {['法規', '獎勵項目', '子項', '獎勵基準', '擬申請獎勵值', '獎勵面積(㎡)', '核計說明'].map((h) => (
                           <th key={h} className="px-4 py-3 text-center text-xs font-medium tracking-wider text-slate-500">{h}</th>
                         ))}
                       </tr>
@@ -426,12 +426,12 @@ const VolumeCalculator: React.FC = () => {
                                 ) : (
                                   <input type="number" step="0.01" value={rules[row.ruleKey]} onChange={(e) => handleRuleChange(row.ruleKey as RuleKey, e.target.value)} className="block w-full rounded-md border-gray-300 px-3 py-2 text-right shadow-sm focus:border-primary focus:ring-primary sm:text-sm" />
                                 )
-                              ) : null}
-                              <div className="mt-2 text-center font-semibold text-slate-700">{formatPercent(percent)}</div>
+                              ) : (
+                                <div className="text-center font-semibold text-slate-700">{formatPercent(percent)}</div>
+                              )}
                             </td>
                             <td className="px-4 py-3 align-top text-right text-xs font-semibold text-slate-900">{formatSmart(area)}</td>
                             <td className="px-4 py-3 align-top text-xs leading-relaxed text-slate-500">{row.calcNote}</td>
-                            <td className="px-4 py-3 align-top text-xs leading-relaxed text-slate-500">{row.uiNote}</td>
                           </tr>
                         );
                       })}
