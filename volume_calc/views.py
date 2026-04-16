@@ -152,20 +152,52 @@ def _build_sheet_payload(
     # Remove the "量體分析項目" header-only card (it just contains column titles)
     tables = [t for t in tables if t['title'].replace(" ", "").replace("\u3000", "") != '量體分析項目']
 
-    # Cards that should display column headers matching the Excel header row
-    cards_with_headers = {'建築基地', '允建總容積', '地上層建築面積', '地下層建築面積'}
-    column_headers = ['項目', '平方公尺', '坪', '其他/合計', '', '計算式說明']
+    # Merge the 4 target cards into one combined table with group rowspan
+    merge_targets = ['建築基地', '允建總容積', '地上層建築面積', '地下層建築面積']
+    merged_groups = []
+    remaining_tables = []
     for table in tables:
-        if table['title'] in cards_with_headers:
-            table['column_headers'] = column_headers
+        if table['title'] in merge_targets:
+            merged_groups.append({
+                'name': table['title'],
+                'rowspan': len(table['rows']),
+                'rows': table['rows'],
+            })
         else:
-            table['column_headers'] = []
+            remaining_tables.append(table)
+    tables = remaining_tables
+
+    # Sort merged groups to match the original Excel order
+    target_order = {name: i for i, name in enumerate(merge_targets)}
+    merged_groups.sort(key=lambda g: target_order.get(g['name'], 999))
+
+    # Build flat row list with group info for template rendering
+    merged_volume_table = None
+    if merged_groups:
+        merged_rows = []
+        for group in merged_groups:
+            for i, row in enumerate(group['rows']):
+                merged_rows.append({
+                    'cells': row,
+                    'group_name': group['name'] if i == 0 else '',
+                    'group_rowspan': group['rowspan'] if i == 0 else 0,
+                })
+        merged_volume_table = {
+            'column_headers': ['量體分析項目', '', '平方公尺', '坪', '其他/合計', '', '計算式說明'],
+            'rows': merged_rows,
+        }
+    # Split remaining tables: some go before the merged table, rest after
+    before_merged = {'分回比例', '個案基本資料'}
+    tables_before = [t for t in tables if t['title'] in before_merged]
+    tables_after = [t for t in tables if t['title'] not in before_merged]
 
     return {
         'key': sheet_key,
         'title': title,
         'headers': headers,
-        'tables': tables,
+        'tables_before': tables_before,
+        'tables_after': tables_after,
+        'merged_volume_table': merged_volume_table,
         'engine': {
             'key': sheet_key,
             'title': title,

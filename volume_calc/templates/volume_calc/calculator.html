@@ -663,22 +663,109 @@
 
                 {% for sheet in building_mass_sheets %}
                 <div x-show="activeRightTab === 'sheet_{{ sheet.key }}'" x-cloak class="space-y-6">
-                    {% for table in sheet.tables %}
+                    <!-- Cards before merged table (分回比例, 個案基本資料) -->
+                    {% for table in sheet.tables_before %}
                     <div class="product-card rounded-xl overflow-hidden shadow-sm border border-gray-100 mb-6">
                         <div class="section-head px-6 py-4 border-b border-gray-200 bg-slate-50/50">
                             <h2 class="text-lg font-semibold text-slate-900">{{ table.title }}</h2>
                         </div>
                         <div class="overflow-x-auto">
-                            <table class="min-w-full table-auto divide-y divide-gray-200 text-sm">
-                                {% if table.column_headers %}
+                            <table class="min-w-full table-auto text-sm divide-y divide-gray-200">
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    {% for row in table.rows %}
+                                    <tr class="hover:bg-slate-50 transition-colors">
+                                        {% for cell in row %}
+                                        <td class="px-5 py-3 text-slate-700 text-sm align-middle break-words {% if cell.is_input %}bg-indigo-50/40{% endif %}"
+                                            data-sheet-key="{{ sheet.key }}" data-cell-address="{{ cell.address }}">
+                                            {% if cell.is_input %}
+                                            <div class="relative min-w-[120px]">
+                                                <input type="number" step="0.01"
+                                                    class="w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary text-sm h-10 {% if cell.is_percent %}pr-6{% endif %}"
+                                                    data-sheet-key="{{ sheet.key }}" data-cell-address="{{ cell.address }}"
+                                                    {% if cell.is_percent %}data-is-percent="1"{% endif %}
+                                                    value="{% if cell.is_percent %}{{ cell.display|cut:'%' }}{% else %}{{ cell.display }}{% endif %}">
+                                                {% if cell.is_percent %}
+                                                <span class="absolute inset-y-0 right-3 flex items-center text-gray-500 text-sm pointer-events-none">%</span>
+                                                {% endif %}
+                                            </div>
+                                            {% else %}
+                                            <span data-sheet-key="{{ sheet.key }}" data-cell-address="{{ cell.address }}"
+                                                class="block leading-relaxed"
+                                                {% if cell.is_percent %}data-is-percent="1"{% endif %}
+                                                {% if cell.is_formula %}data-formula-cell="1"{% endif %}>{{ cell.display }}</span>
+                                            {% endif %}
+                                        </td>
+                                        {% endfor %}
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    {% if sheet.merged_volume_table %}
+                    <!-- Merged volume analysis table (建築基地+允建總容積+地上層建築面積+地下層建築面積) -->
+                    <div class="product-card rounded-xl overflow-hidden shadow-sm border border-gray-100 mb-6">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full table-auto text-sm divide-y divide-gray-200">
                                 <thead class="bg-slate-50">
                                     <tr>
-                                        {% for header in table.column_headers %}
-                                        <th scope="col" class="px-5 py-3 text-center font-medium text-slate-500 uppercase tracking-wider text-xs whitespace-nowrap">{{ header }}</th>
+                                        {% for header in sheet.merged_volume_table.column_headers %}
+                                        {% if forloop.first %}
+                                        <th scope="col" colspan="2" class="px-5 py-3 text-center font-semibold text-slate-700 tracking-wider text-sm whitespace-nowrap">{{ header }}</th>
+                                        {% elif forloop.counter != 2 %}
+                                        <th scope="col" class="px-5 py-3 text-center font-medium text-slate-500 tracking-wider text-xs whitespace-nowrap">{{ header }}</th>
+                                        {% endif %}
                                         {% endfor %}
                                     </tr>
                                 </thead>
-                                {% endif %}
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    {% for row in sheet.merged_volume_table.rows %}
+                                    <tr class="hover:bg-slate-50 transition-colors">
+                                        {% if row.group_name %}
+                                        <td class="px-4 py-3 font-semibold text-slate-900 text-sm text-center align-middle bg-slate-50/70 whitespace-nowrap" rowspan="{{ row.group_rowspan }}" style="writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 0.15em;">
+                                            {{ row.group_name }}
+                                        </td>
+                                        {% endif %}
+                                        {% for cell in row.cells %}
+                                        <td class="px-5 py-3 text-slate-700 text-sm align-middle {% if forloop.last %}text-left{% else %}text-center{% endif %} {% if cell.is_input %}bg-indigo-50/40{% endif %} {% if forloop.first %}whitespace-nowrap{% else %}break-words{% endif %}"
+                                            data-sheet-key="{{ sheet.key }}" data-cell-address="{{ cell.address }}">
+                                            {% if cell.is_input %}
+                                            <div class="relative min-w-[120px]">
+                                                <input type="number" step="0.01"
+                                                    class="w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary text-sm h-10 {% if cell.is_percent %}pr-6{% endif %}"
+                                                    data-sheet-key="{{ sheet.key }}" data-cell-address="{{ cell.address }}"
+                                                    {% if cell.is_percent %}data-is-percent="1"{% endif %}
+                                                    value="{% if cell.is_percent %}{{ cell.display|cut:'%' }}{% else %}{{ cell.display }}{% endif %}">
+                                                {% if cell.is_percent %}
+                                                <span class="absolute inset-y-0 right-3 flex items-center text-gray-500 text-sm pointer-events-none">%</span>
+                                                {% endif %}
+                                            </div>
+                                            {% else %}
+                                            <span data-sheet-key="{{ sheet.key }}" data-cell-address="{{ cell.address }}"
+                                                class="block leading-relaxed"
+                                                {% if cell.is_percent %}data-is-percent="1"{% endif %}
+                                                {% if cell.is_formula %}data-formula-cell="1"{% endif %}>{{ cell.display }}</span>
+                                            {% endif %}
+                                        </td>
+                                        {% endfor %}
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Remaining individual cards after merged table -->
+                    {% for table in sheet.tables_after %}
+                    <div class="product-card rounded-xl overflow-hidden shadow-sm border border-gray-100 mb-6">
+                        <div class="section-head px-6 py-4 border-b border-gray-200 bg-slate-50/50">
+                            <h2 class="text-lg font-semibold text-slate-900">{{ table.title }}</h2>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full table-auto text-sm divide-y divide-gray-200">
                                 <tbody class="bg-white divide-y divide-gray-200">
                                     {% for row in table.rows %}
                                     <tr class="hover:bg-slate-50 transition-colors">
