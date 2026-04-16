@@ -55,6 +55,22 @@ body {
   font-size: 1.05rem;
 }
 
+.reward-limit-table {
+  border-collapse: collapse;
+}
+
+.reward-limit-table th,
+.reward-limit-table td {
+  border-left: 1px solid rgb(226 232 240);
+  border-right: 1px solid rgb(226 232 240);
+  text-align: center !important;
+}
+
+.reward-limit-table th:last-child,
+.reward-limit-table td:last-child {
+  display: none;
+}
+
 .product-shell label,
 .product-shell p,
 .product-shell span,

@@ -360,11 +360,11 @@ const VolumeCalculator: React.FC = () => {
             {activeRightTab === 'limits' && (
               <div className="product-card overflow-hidden rounded-xl">
                 <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-gray-200 text-sm">
+                  <table className="reward-limit-table min-w-full divide-y divide-gray-200 text-sm">
                     <thead className="bg-slate-50">
                       <tr>
                         {['法規規定項目', '原容積', '法定容積', '獎勵加成', '允建上限總容積', '本案可申請', '說明'].map((h) => (
-                          <th key={h} className="px-6 py-3 text-left font-medium tracking-wider text-slate-500">{h}</th>
+                          <th key={h} className="px-6 py-3 text-center font-medium tracking-wider text-slate-500">{h}</th>
                         ))}
                       </tr>
                     </thead>
@@ -388,7 +388,7 @@ const VolumeCalculator: React.FC = () => {
                   </table>
                 </div>
                 <div className="flex items-center justify-between border-t border-gray-200 bg-slate-100 px-6 py-4">
-                  <span className="text-sm font-semibold text-slate-700">合計允建容積上限(本案可申請)</span>
+                  <span className="text-sm font-semibold text-slate-700">合計允建容積上限(本案可申請的最大總容積)</span>
                   <span className="text-xl font-bold text-slate-900">{formatSmart(maxAllowedReward)} ㎡</span>
                 </div>
               </div>
