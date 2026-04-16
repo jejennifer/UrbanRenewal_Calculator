@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { INITIAL_STATE } from '../types';
 import type { VolumeCalcState } from '../types';
 import { useVolumeMath } from '../hooks/useVolumeMath';
+import BuildingSectionCard from './BuildingSectionCard';
 import {
   BUILDING_SHEET_ROWS,
   DEFAULT_RULES,
@@ -11,10 +12,15 @@ import type { BuildingSheetRow, RuleKey, Rules, UrbanSheetRow } from './excelShe
 
 type RightTab = 'limits' | 'urban' | 'building';
 type CellValue = { a: string; b: string; c: string; d: string };
+type BuildingValueKey = keyof CellValue;
 type InputField = {
   name: keyof VolumeCalcState;
   label: string;
   inputType?: 'number' | 'text' | 'percent';
+};
+type BuildingInputCell = {
+  field: keyof VolumeCalcState;
+  inputType?: 'number' | 'percent';
 };
 
 const formatNum = (num: number, decimals = 2) =>
@@ -128,7 +134,6 @@ const VolumeCalculator: React.FC = () => {
   };
 
   const statutoryVolume = results.statutoryVolume;
-  const allowedTotalVolume = results.allowedTotalVolume;
   const totalRewardPercent = grandTotal;
   const totalRewardArea = statutoryVolume * totalRewardPercent;
   const originalBuildingVolume = state.existingBuildingVolume;
@@ -140,167 +145,204 @@ const VolumeCalculator: React.FC = () => {
   const capThreeApply = Math.max(0, capThreeTotal - statutoryVolume);
   const maxAllowedReward = Math.max(capOneApply, capTwoApply, capThreeApply);
 
-  const weightedCoverage = state.siteArea
-    ? (state.landUseOneArea * state.coverageRatio) / state.siteArea
-    : 0;
-  const usableBaseArea = state.landUseOneArea;
-  const designFloors = 12;
-  const legalArcadeArea = 0;
-  const firstFloorDrivewayArea = 0;
-  const legalBuildingArea = state.siteArea * weightedCoverage;
-  const roofArea = (state.siteArea * state.coverageRatio) / 8 * state.roofProj樓層;
-  const carCount = Math.ceil((allowedTotalVolume + results.machineRoomExemption + results.staircaseExemption) / 120);
-  const scooterBikeCount = Math.ceil((allowedTotalVolume + results.machineRoomExemption + results.staircaseExemption) / 100);
-  const carSpaceArea = carCount * 40;
-  const scooterArea = scooterBikeCount * 4;
-  const bikeArea = 20 * 1.48;
-  const basementSingleFloorArea = results.basementSingleFloorArea;
-  const basementMachineRoom = allowedTotalVolume * 0.05;
-  const basementStairArea = usableBaseArea * weightedCoverage / 8 * results.excavationLayers;
-  const basementCommonArea = Math.max(0, results.excavationLayers * basementSingleFloorArea - results.excavationAreaEstimate);
-  const aboveGroundFloorArea =
-    legalArcadeArea +
-    allowedTotalVolume +
-    results.staircaseExemption +
-    firstFloorDrivewayArea +
-    results.machineRoomExemption +
-    roofArea;
-  const belowGroundFloorArea = basementSingleFloorArea * results.excavationLayers;
-  const totalFloorArea = aboveGroundFloorArea + belowGroundFloorArea;
-  const saleableArea =
-    legalArcadeArea +
-    allowedTotalVolume +
-    results.machineRoomExemption +
-    results.staircaseExemption +
-    roofArea +
-    results.balconyArea +
-    scooterArea +
-    basementStairArea +
-    basementMachineRoom;
-  const commonArea =
-    results.machineRoomExemption +
-    results.staircaseExemption +
-    firstFloorDrivewayArea +
-    roofArea +
-    scooterArea +
-    bikeArea +
-    basementStairArea +
-    basementMachineRoom;
-  const actualBuildingArea =
-    (legalArcadeArea +
-      allowedTotalVolume +
-      results.machineRoomExemption +
-      results.staircaseExemption +
-      firstFloorDrivewayArea) /
-    designFloors;
-  const estimatedFloors = actualBuildingArea ? (aboveGroundFloorArea - roofArea) / actualBuildingArea : 0;
-  const floorEfficiency = allowedTotalVolume ? toPing(saleableArea) / toPing(allowedTotalVolume) : 0;
-  const landEfficiency = state.siteArea ? toPing(saleableArea) / toPing(state.siteArea) : 0;
-  const singleFloorArea = designFloors ? (toPing(totalFloorArea) + toPing(commonArea)) / designFloors : 0;
-  const estimatedUnits = (designFloors - 1) * 8;
-  const builderParking = Math.floor((carCount + 16) * (1 - state.existingBuildingVolume));
-  const landlordParking = carCount + 16 - builderParking;
+  const c4 = state.siteArea;
+  const e4 = toPing(c4);
+  const c6 = c4;
+  const c7 = c4 - c6;
+  const d7 = 0;
+  const e7 = 0;
+  const c5 = c4 ? (c6 * state.coverageRatio + c7 * d7) / c4 : 0;
+  const e5 = c4 ? (c6 * state.floorAreaRatio + c7 * e7) / c4 : 0;
+  const c10 = c6;
+  const d10 = toPing(c10);
+  const c11 = state.legalArcadeArea;
+  const d11 = toPing(c11);
+  const e12 = state.coverageRatio;
+  const c12 = Math.min(c4 * c5, c10 * e12);
+  const d12 = toPing(c12);
+  const c14 = c4 * e5;
+  const d14 = toPing(c14);
+  const c15 = c14 * state.transferBonusRatio;
+  const d15 = toPing(c15);
+  const c16 = c14 * state.disasterBonusRatio;
+  const d16 = toPing(c16);
+  const c17 = c14 * urbanTotal;
+  const d17 = toPing(c17);
+  const c18 = c14 * state.otherBonusRatio;
+  const d18 = toPing(c18);
+  const e19 = state.disasterBonusRatio + urbanTotal + state.otherBonusRatio;
+  const c19 = c14 * e19;
+  const d19 = toPing(c19);
+  const c20 = c14 + c15 + c19;
+  const d20 = toPing(c20);
+  const e20 = e5 * (1 + state.transferBonusRatio + e19);
+  const c21 = c20 * state.machineRoomRatio;
+  const d21 = toPing(c21);
+  const c22 = ((c20 + c21) / 0.95) * state.staircaseRatio;
+  const d22 = toPing(c22);
+  const c23 = 0;
+  const d23 = toPing(c23);
+  const c13 = state.buildingDesignFloors ? (c11 + c20 + c21 + c22 + c23) / state.buildingDesignFloors : 0;
+  const d13 = toPing(c13);
+  const e13 = c10 ? c13 / c10 : 0;
+  const c24 = c10 * e13 * (1 / 8) * state.roofProj樓層;
+  const d24 = toPing(c24);
+  const c25 = ((c20 + c21) / 0.95) * state.balconyRatio;
+  const d25 = toPing(c25);
+  const c26 = c20 * state.rainShieldRatio;
+  const d26 = toPing(c26);
+  const c27 = Math.ceil((c20 + c21 + c22) / 120);
+  const d27 = state.customCarParkingSpaces;
+  const e27 = c27 + d27;
+  const c28 = Math.ceil((c20 + c21 + c22) / 100);
+  const d28 = state.extraScooterBikeSpaces;
+  const e28 = c28 + d28;
+  const c29 = e27 * state.carParkingAreaPerSpace;
+  const d29 = toPing(c29);
+  const c30 = c28 * state.scooterParkingAreaPerSpace;
+  const d30 = toPing(c30);
+  const c31 = d28 * state.bikeParkingAreaPerSpace;
+  const d31 = toPing(c31);
+  const c32 = c10 * state.excavationRatio;
+  const c34 = c20 * state.basementMachineRoomRatio;
+  const c36 = c34 + c29 + c30;
+  const c37 = c32 ? c36 / c32 : 0;
+  const d37 = Math.ceil(c37);
+  const e32 = d37;
+  const d32 = toPing(c32);
+  const c33 = (c10 * c5 / 8) * e32;
+  const d33 = toPing(c33);
+  const d34 = toPing(c34);
+  const c35 = d37 * c32 - c36;
+  const d35 = toPing(c35);
+  const e35 = Math.ceil((c35 + c36) / c32) - d37 === 0 ? 'OK' : '公設比有誤';
+  const f35 = c32 && d37 ? c35 / (c32 * d37) : 0;
+  const d36 = toPing(c36);
+  const c38 = c11 + c20 + c22 + c23 + c21 + c24;
+  const d38 = toPing(c38);
+  const c39 = c32 * e32;
+  const d39 = toPing(c39);
+  const c40 = c38 + c39;
+  const d40 = toPing(c40);
+  const c41 = c11 + c20 + c21 + c22 + c24 + c25 + c30 + c33 + c34;
+  const d41 = toPing(c41);
+  const e41 = d41 * 1.03;
+  const c42 = c21 + c22 + c23 + c24 + c30 + c31 + c33 + c34;
+  const d42 = toPing(c42);
+  const e42 = c41 + c26 ? c42 / (c41 + c26) : 0;
+  const c43 = d20 ? e41 / d20 : 0;
+  const c44 = e4 ? e41 / e4 : 0;
+  const c45 = Math.round(((c38 - c24) / c13) * 100) / 100;
+  const d45 = Math.ceil(c45);
+  const d47 = state.buildingDesignFloors ? (d40 + d42) / state.buildingDesignFloors : 0;
+  const d46 = state.unitsPerTypicalFloor ? d47 / state.unitsPerTypicalFloor : 0;
+  const e47 = Math.round((d47 / state.unitsPerTypicalFloor) * 10) / 10;
+  const c48 = (state.buildingDesignFloors - 1) * state.unitsPerTypicalFloor;
+  const c49 = Math.floor(e27 * (1 - state.ownerShareRatio));
+  const c50 = e27 - c49;
+  const c51 = c49 + c50;
+  const e51 = c48 ? c51 / c48 : 0;
 
   const getBuildingValue = (row: BuildingSheetRow): CellValue => {
     switch (row.row) {
       case 2:
-        return { a: formatPercent(state.existingBuildingVolume), b: '', c: '', d: '' };
+        return { a: formatPercent(state.ownerShareRatio), b: '', c: '', d: '' };
       case 3:
-        return { a: formatPercent(1 - state.existingBuildingVolume), b: '', c: '', d: '' };
+        return { a: formatPercent(1 - state.ownerShareRatio), b: '', c: '', d: '' };
       case 4:
-        return { a: formatSmart(state.siteArea), b: '', c: formatSmart(toPing(state.siteArea)), d: '' };
+        return { a: formatSmart(c4), b: '', c: formatSmart(e4), d: '' };
       case 5:
-        return { a: formatPercent(weightedCoverage), b: '', c: formatPercent(results.statutoryFAR), d: '' };
+        return { a: formatPercent(c5), b: '', c: formatPercent(e5), d: '' };
       case 6:
-        return { a: formatSmart(state.landUseOneArea), b: formatPercent(state.coverageRatio), c: formatPercent(state.floorAreaRatio), d: formatPercent(state.excavationRatio) };
+        return { a: formatSmart(c6), b: formatPercent(state.coverageRatio), c: formatPercent(state.floorAreaRatio), d: formatPercent(state.excavationRatio) };
       case 7:
-        return { a: formatSmart(Math.max(0, state.siteArea - state.landUseOneArea)), b: '0%', c: '0%', d: '' };
+        return { a: formatSmart(c7), b: formatPercent(d7), c: formatPercent(e7), d: '' };
       case 8:
         return { a: formatSmart(state.roadWidth), b: '', c: `○○街(${formatSmart(state.roadWidth)}M)`, d: '' };
       case 10:
-        return { a: formatSmart(usableBaseArea), b: formatSmart(toPing(usableBaseArea)), c: '', d: '' };
+        return { a: formatSmart(c10), b: formatSmart(d10), c: '', d: '' };
       case 11:
-        return { a: '0', b: '0', c: '', d: '' };
+        return { a: formatSmart(c11), b: formatSmart(d11), c: '', d: '' };
       case 12:
-        return { a: formatSmart(legalBuildingArea), b: formatSmart(toPing(legalBuildingArea)), c: formatPercent(weightedCoverage), d: '' };
+        return { a: formatSmart(c12), b: formatSmart(d12), c: formatPercent(e12), d: '' };
       case 13:
-        return { a: formatSmart(actualBuildingArea), b: formatSmart(toPing(actualBuildingArea)), c: formatPercent(usableBaseArea ? actualBuildingArea / usableBaseArea : 0), d: '' };
+        return { a: formatSmart(c13), b: formatSmart(d13), c: formatPercent(e13), d: '' };
       case 14:
-        return { a: formatSmart(statutoryVolume), b: formatSmart(toPing(statutoryVolume)), c: formatPercent(results.statutoryFAR), d: '' };
+        return { a: formatSmart(c14), b: formatSmart(d14), c: formatPercent(e5), d: '' };
       case 15:
-        return { a: formatSmart(statutoryVolume * state.transferBonusRatio), b: formatSmart(toPing(statutoryVolume * state.transferBonusRatio)), c: formatPercent(state.transferBonusRatio), d: '' };
+        return { a: formatSmart(c15), b: formatSmart(d15), c: formatPercent(state.transferBonusRatio), d: '' };
       case 16:
-        return { a: formatSmart(statutoryVolume * state.disasterBonusRatio), b: formatSmart(toPing(statutoryVolume * state.disasterBonusRatio)), c: formatPercent(state.disasterBonusRatio), d: '' };
+        return { a: formatSmart(c16), b: formatSmart(d16), c: formatPercent(state.disasterBonusRatio), d: '' };
       case 17:
-        return { a: formatSmart(statutoryVolume * urbanTotal), b: formatSmart(toPing(statutoryVolume * urbanTotal)), c: formatPercent(urbanTotal), d: '' };
+        return { a: formatSmart(c17), b: formatSmart(d17), c: formatPercent(urbanTotal), d: '' };
       case 18:
-        return { a: formatSmart(statutoryVolume * state.otherBonusRatio), b: formatSmart(toPing(statutoryVolume * state.otherBonusRatio)), c: formatPercent(state.otherBonusRatio), d: '' };
+        return { a: formatSmart(c18), b: formatSmart(d18), c: formatPercent(state.otherBonusRatio), d: '' };
       case 19:
-        return { a: formatSmart(results.totalBonusArea), b: formatSmart(toPing(results.totalBonusArea)), c: formatPercent(state.disasterBonusRatio + urbanTotal + state.otherBonusRatio), d: '' };
+        return { a: formatSmart(c19), b: formatSmart(d19), c: formatPercent(e19), d: '' };
       case 20:
-        return { a: formatSmart(allowedTotalVolume), b: formatSmart(toPing(allowedTotalVolume)), c: formatSmart(1 + state.transferBonusRatio + state.disasterBonusRatio + urbanTotal + state.otherBonusRatio), d: '' };
+        return { a: formatSmart(c20), b: formatSmart(d20), c: formatPercent(e20), d: '' };
       case 21:
-        return { a: formatSmart(results.machineRoomExemption), b: formatSmart(toPing(results.machineRoomExemption)), c: formatPercent(state.machineRoomRatio), d: '' };
+        return { a: formatSmart(c21), b: formatSmart(d21), c: formatPercent(state.machineRoomRatio), d: '' };
       case 22:
-        return { a: formatSmart(results.staircaseExemption), b: formatSmart(toPing(results.staircaseExemption)), c: formatPercent(state.staircaseRatio), d: '' };
+        return { a: formatSmart(c22), b: formatSmart(d22), c: formatPercent(state.staircaseRatio), d: '' };
       case 23:
-        return { a: '0', b: '0', c: '', d: '' };
+        return { a: formatSmart(c23), b: formatSmart(d23), c: '', d: '' };
       case 24:
-        return { a: formatSmart(roofArea), b: formatSmart(toPing(roofArea)), c: formatSmart(state.roofProj樓層), d: '' };
+        return { a: formatSmart(c24), b: formatSmart(d24), c: formatSmart(state.roofProj樓層), d: '' };
       case 25:
-        return { a: formatSmart(results.balconyArea), b: formatSmart(toPing(results.balconyArea)), c: formatPercent(state.balconyRatio), d: '' };
+        return { a: formatSmart(c25), b: formatSmart(d25), c: formatPercent(state.balconyRatio), d: '' };
       case 26:
-        return { a: '0', b: '0', c: '0%', d: '' };
+        return { a: formatSmart(c26), b: formatSmart(d26), c: formatPercent(state.rainShieldRatio), d: '' };
       case 27:
-        return { a: formatSmart(carCount), b: '16', c: formatSmart(carCount + 16), d: '' };
+        return { a: formatSmart(c27), b: formatSmart(d27), c: formatSmart(e27), d: '' };
       case 28:
-        return { a: formatSmart(scooterBikeCount), b: '20', c: formatSmart(scooterBikeCount + 20), d: '' };
+        return { a: formatSmart(c28), b: formatSmart(d28), c: formatSmart(e28), d: '' };
       case 29:
-        return { a: formatSmart(carSpaceArea), b: formatSmart(toPing(carSpaceArea)), c: '40', d: '' };
+        return { a: formatSmart(c29), b: formatSmart(d29), c: formatSmart(state.carParkingAreaPerSpace), d: '' };
       case 30:
-        return { a: formatSmart(scooterArea), b: formatSmart(toPing(scooterArea)), c: '4', d: '' };
+        return { a: formatSmart(c30), b: formatSmart(d30), c: formatSmart(state.scooterParkingAreaPerSpace), d: '' };
       case 31:
-        return { a: formatSmart(bikeArea), b: formatSmart(toPing(bikeArea)), c: '1.48', d: '' };
+        return { a: formatSmart(c31), b: formatSmart(d31), c: formatSmart(state.bikeParkingAreaPerSpace), d: '' };
       case 32:
-        return { a: formatSmart(basementSingleFloorArea), b: formatSmart(toPing(basementSingleFloorArea)), c: formatSmart(results.excavationLayers), d: '' };
+        return { a: formatSmart(c32), b: formatSmart(d32), c: formatSmart(e32), d: '' };
       case 33:
-        return { a: formatSmart(basementStairArea), b: formatSmart(toPing(basementStairArea)), c: '', d: '' };
+        return { a: formatSmart(c33), b: formatSmart(d33), c: '', d: '' };
       case 34:
-        return { a: formatSmart(basementMachineRoom), b: formatSmart(toPing(basementMachineRoom)), c: '5%', d: '' };
+        return { a: formatSmart(c34), b: formatSmart(d34), c: formatPercent(state.basementMachineRoomRatio), d: '' };
       case 35:
-        return { a: formatSmart(basementCommonArea), b: formatSmart(toPing(basementCommonArea)), c: basementCommonArea > 0 ? 'OK' : '公設比有誤', d: basementSingleFloorArea && results.excavationLayers ? formatPercent(basementCommonArea / (basementSingleFloorArea * results.excavationLayers)) : '' };
+        return { a: formatSmart(c35), b: formatSmart(d35), c: e35, d: formatPercent(f35) };
       case 36:
-        return { a: formatSmart(results.excavationAreaEstimate), b: formatSmart(toPing(results.excavationAreaEstimate)), c: '', d: '' };
+        return { a: formatSmart(c36), b: formatSmart(d36), c: '', d: '' };
       case 37:
-        return { a: formatSmart(results.excavationAreaEstimate / basementSingleFloorArea), b: formatSmart(results.excavationLayers), c: '', d: '' };
+        return { a: formatSmart(c37), b: formatSmart(d37), c: '', d: '' };
       case 38:
-        return { a: formatSmart(aboveGroundFloorArea), b: formatSmart(toPing(aboveGroundFloorArea)), c: '', d: '' };
+        return { a: formatSmart(c38), b: formatSmart(d38), c: '', d: '' };
       case 39:
-        return { a: formatSmart(belowGroundFloorArea), b: formatSmart(toPing(belowGroundFloorArea)), c: '', d: '' };
+        return { a: formatSmart(c39), b: formatSmart(d39), c: '', d: '' };
       case 40:
-        return { a: formatSmart(totalFloorArea), b: formatSmart(toPing(totalFloorArea)), c: '', d: '' };
+        return { a: formatSmart(c40), b: formatSmart(d40), c: '', d: '' };
       case 41:
-        return { a: formatSmart(saleableArea), b: formatSmart(toPing(saleableArea)), c: formatSmart(toPing(saleableArea) * 1.03), d: '' };
+        return { a: formatSmart(c41), b: formatSmart(d41), c: formatSmart(e41), d: '' };
       case 42:
-        return { a: formatSmart(commonArea), b: formatSmart(toPing(commonArea)), c: saleableArea ? formatPercent(commonArea / saleableArea) : '', d: '' };
+        return { a: formatSmart(c42), b: formatSmart(d42), c: formatPercent(e42), d: '' };
       case 43:
-        return { a: formatSmart(floorEfficiency), b: '', c: '', d: '' };
+        return { a: formatSmart(c43), b: '', c: '', d: '' };
       case 44:
-        return { a: formatSmart(landEfficiency), b: '', c: '', d: '' };
+        return { a: formatSmart(c44), b: '', c: '', d: '' };
       case 45:
-        return { a: formatSmart(estimatedFloors), b: formatSmart(Math.ceil(estimatedFloors)), c: '', d: '' };
+        return { a: formatSmart(c45), b: formatSmart(d45), c: '', d: '' };
       case 46:
-        return { a: formatSmart(designFloors), b: '', c: '', d: '' };
+        return { a: formatSmart(state.buildingDesignFloors), b: formatSmart(d46), c: '', d: '' };
       case 47:
-        return { a: '8', b: formatSmart(singleFloorArea), c: formatSmart(singleFloorArea / 8), d: '' };
+        return { a: formatSmart(state.unitsPerTypicalFloor), b: formatSmart(d47), c: formatSmart(e47), d: '' };
       case 48:
-        return { a: formatSmart(estimatedUnits), b: '', c: '', d: '' };
+        return { a: formatSmart(c48), b: '', c: '', d: '' };
       case 49:
-        return { a: formatSmart(builderParking), b: '', c: '', d: '' };
+        return { a: formatSmart(c49), b: '', c: '', d: '' };
       case 50:
-        return { a: formatSmart(landlordParking), b: '', c: '', d: '' };
+        return { a: formatSmart(c50), b: '', c: '', d: '' };
       case 51:
-        return { a: formatSmart(builderParking + landlordParking), b: '', c: estimatedUnits ? formatSmart((builderParking + landlordParking) / estimatedUnits) : '', d: '' };
+        return { a: formatSmart(c51), b: '', c: formatSmart(e51), d: '' };
       default:
         return { a: '', b: '', c: '', d: '' };
     }
@@ -316,6 +358,57 @@ const VolumeCalculator: React.FC = () => {
     // { name: 'otherBonusRatio', label: '其他土管比例' },
     // { name: 'excavationRatio', label: '規劃開挖率' },
   ];
+
+  const buildingSections = BUILDING_SHEET_ROWS.reduce<Array<{ title: string; rows: BuildingSheetRow[] }>>(
+    (sections, row) => {
+      if (row.group || sections.length === 0) {
+        sections.push({ title: row.group || '其他', rows: [] });
+      }
+      sections[sections.length - 1].rows.push(row);
+      return sections;
+    },
+    [],
+  );
+  const buildingInputCells: Partial<Record<number, Partial<Record<BuildingValueKey, BuildingInputCell>>>> = {
+    2: { a: { field: 'ownerShareRatio', inputType: 'percent' } },
+    6: {
+      b: { field: 'coverageRatio', inputType: 'percent' },
+      c: { field: 'floorAreaRatio', inputType: 'percent' },
+      d: { field: 'excavationRatio', inputType: 'percent' },
+    },
+    8: { a: { field: 'roadWidth' } },
+    11: { a: { field: 'legalArcadeArea' } },
+    15: { c: { field: 'transferBonusRatio', inputType: 'percent' } },
+    16: { c: { field: 'disasterBonusRatio', inputType: 'percent' } },
+    18: { c: { field: 'otherBonusRatio', inputType: 'percent' } },
+    27: { b: { field: 'customCarParkingSpaces' } },
+    29: { c: { field: 'carParkingAreaPerSpace' } },
+    46: { a: { field: 'buildingDesignFloors' } },
+    47: { a: { field: 'unitsPerTypicalFloor' } },
+  };
+  const renderBuildingValue = (row: BuildingSheetRow, key: BuildingValueKey, value: string) => {
+    const input = buildingInputCells[row.row]?.[key];
+    if (!input) {
+      return value;
+    }
+    const fieldValue = state[input.field];
+    const displayValue = input.inputType === 'percent' ? Number(fieldValue) * 100 : fieldValue;
+    return (
+      <div className="relative">
+        <input
+          type="number"
+          step="0.01"
+          value={displayValue}
+          onChange={(event) => handleInputChange(event, input.inputType)}
+          name={input.field}
+          className={`block w-full rounded-md border-gray-300 px-2 py-1.5 text-center text-xs shadow-sm focus:border-primary focus:ring-primary ${input.inputType === 'percent' ? 'pr-7' : ''}`}
+        />
+        {input.inputType === 'percent' && (
+          <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-[11px] font-medium text-slate-500">%</span>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="product-shell min-h-screen px-4 py-8 text-slate-900 sm:px-6 lg:px-8">
@@ -581,37 +674,19 @@ const VolumeCalculator: React.FC = () => {
             )}
 
             {activeRightTab === 'building' && (
-              <div className="product-card overflow-hidden rounded-xl border border-gray-100 shadow-sm">
-                <div className="section-head border-b border-gray-200 bg-slate-50/50 px-6 py-4">
+              <div className="space-y-5">
+                <div className="product-card rounded-xl border border-gray-100 px-6 py-4 shadow-sm">
                   <h2 className="text-lg font-semibold text-slate-900">建築量體分析表</h2>
+                  <p className="mt-1 text-sm text-slate-500">依分類拆成卡片顯示，方便逐段檢視建築量體試算結果。</p>
                 </div>
-                <div className="overflow-x-auto">
-                  <table className="min-w-full table-auto divide-y divide-gray-200 text-sm">
-                    <thead className="bg-slate-50">
-                      <tr>
-                        {['分類', '項目', '數值一', '數值二', '數值三', '數值四', '備註'].map((h) => (
-                          <th key={h} className="px-5 py-3 text-center font-medium tracking-wider text-slate-500 whitespace-nowrap">{h}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200 bg-white">
-                      {BUILDING_SHEET_ROWS.map((row) => {
-                        const value = getBuildingValue(row);
-                        return (
-                          <tr key={row.row} className="hover:bg-slate-50">
-                            <td className="px-5 py-3 text-center text-slate-700">{row.group}</td>
-                            <td className="px-5 py-3 text-center text-slate-700">{row.item}</td>
-                            <td className="px-5 py-3 text-center text-slate-700">{value.a}</td>
-                            <td className="px-5 py-3 text-center text-slate-700">{value.b}</td>
-                            <td className="px-5 py-3 text-center text-slate-700">{value.c}</td>
-                            <td className="px-5 py-3 text-center text-slate-700">{value.d}</td>
-                            <td className="px-5 py-3 text-left text-slate-700">{row.note}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                {buildingSections.map((section) => (
+                  <BuildingSectionCard
+                    key={section.title}
+                    section={section}
+                    getValue={getBuildingValue}
+                    renderValue={renderBuildingValue}
+                  />
+                ))}
               </div>
             )}
           </div>

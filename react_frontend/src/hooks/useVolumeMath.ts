@@ -3,12 +3,12 @@ import type { VolumeCalcState, VolumeCalcResults } from '../types';
 
 export const useVolumeMath = (state: VolumeCalcState): VolumeCalcResults => {
   return useMemo(() => {
-    // 1. 公司分回比例 (C3) = 1 - 建物原容積 (C2)
-    const companyRatio = 1 - state.existingBuildingVolume;
+    // 1. 公司分回比例 (C3) = 1 - 地主分回比例 (C2)
+    const companyRatio = 1 - state.ownerShareRatio;
 
-    // 2. 法定容積率 (E5) = (土地使用分區1 面積 * 土地使用分區1 容積率) / 基地面積
-    // Note: Assuming single use zone for now as per current Excel extract
-    const statutoryFAR = (state.landUseOneArea * state.floorAreaRatio) / state.siteArea;
+    // 2. 法定容積率 (E5)
+    // The React input currently uses one land-use zone, so the effective FAR is the entered FAR.
+    const statutoryFAR = state.floorAreaRatio;
 
     // 3. 基準容積 (C14) = 基地面積 * 法定容積率
     const statutoryVolume = state.siteArea * statutoryFAR;
@@ -38,7 +38,7 @@ export const useVolumeMath = (state: VolumeCalcState): VolumeCalcResults => {
     // 9. 地上層總樓地板面積 (C38)
     // Formula: 法定騎樓 + 允建總容積 + 梯廳免計 + 1F車道 + 機房免計 + 屋突總面積
     // Simplified for now (騎樓 and 車道 are 0 in current extract)
-    const totalAboveGroundArea = allowedTotalVolume + staircaseExemption + machineRoomExemption + roofArea;
+    const totalAboveGroundArea = state.legalArcadeArea + allowedTotalVolume + staircaseExemption + machineRoomExemption + roofArea;
 
     // 10. 地下層計算
     // 地下層單層面積 (C32) = 基地面積 * 規劃開挖率
