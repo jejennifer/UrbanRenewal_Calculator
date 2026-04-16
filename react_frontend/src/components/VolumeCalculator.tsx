@@ -11,12 +11,17 @@ import type { BuildingSheetRow, RuleKey, Rules, UrbanSheetRow } from './excelShe
 
 type RightTab = 'limits' | 'urban' | 'building';
 type CellValue = { a: string; b: string; c: string; d: string };
+type InputField = {
+  name: keyof VolumeCalcState;
+  label: string;
+  inputType?: 'number' | 'text' | 'percent';
+};
 
 const formatNum = (num: number, decimals = 2) =>
-  num.toLocaleString(undefined, {
+  Number.isFinite(num) ? num.toLocaleString(undefined, {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
-  });
+  }) : '0';
 
 const formatSmart = (num: number) => formatNum(num, Number.isInteger(num) ? 0 : 2);
 const toPing = (sqm: number) => sqm * 0.3025;
@@ -98,13 +103,22 @@ const VolumeCalculator: React.FC = () => {
   );
   const results = useVolumeMath(effectiveState);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value, type } = e.target;
-    setState((prev) => ({ ...prev, [name]: type === 'number' ? parseFloat(value) || 0 : value }));
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>, inputType: InputField['inputType'] = 'number') => {
+    const { name, value } = e.target;
+    const nextValue = inputType === 'text'
+      ? value
+      : inputType === 'percent'
+        ? (parseFloat(value) || 0) / 100
+        : parseFloat(value) || 0;
+    setState((prev) => ({ ...prev, [name]: nextValue }));
   };
 
   const handleRuleChange = (key: RuleKey, value: string) => {
     setRules((prev) => ({ ...prev, [key]: parseFloat(value) || 0 }));
+  };
+
+  const handleRulePercentInputChange = (key: RuleKey, value: string) => {
+    setRules((prev) => ({ ...prev, [key]: (parseFloat(value) || 0) / 100 }));
   };
 
   const resetAll = () => {
@@ -117,23 +131,24 @@ const VolumeCalculator: React.FC = () => {
   const allowedTotalVolume = results.allowedTotalVolume;
   const totalRewardPercent = grandTotal;
   const totalRewardArea = statutoryVolume * totalRewardPercent;
-  const capOneTotal = allowedTotalVolume * 1.2;
-  const capOneApply = Math.max(0, capOneTotal - allowedTotalVolume);
-  const capTwoTotal = allowedTotalVolume + statutoryVolume * 0.3;
+  const originalBuildingVolume = state.existingBuildingVolume;
+  const capOneTotal = originalBuildingVolume * 1.2;
+  const capOneApply = Math.max(0, capOneTotal - originalBuildingVolume);
+  const capTwoTotal = originalBuildingVolume + statutoryVolume * 0.3;
   const capTwoApply = Math.max(0, capTwoTotal - statutoryVolume);
   const capThreeTotal = statutoryVolume * 1.5;
   const capThreeApply = Math.max(0, capThreeTotal - statutoryVolume);
   const maxAllowedReward = Math.max(capOneApply, capTwoApply, capThreeApply);
 
-  const weightedCoverage = state.baseArea
-    ? (state.landUseOneArea * state.landUseOneCoverage) / state.baseArea
+  const weightedCoverage = state.siteArea
+    ? (state.landUseOneArea * state.coverageRatio) / state.siteArea
     : 0;
   const usableBaseArea = state.landUseOneArea;
   const designFloors = 12;
   const legalArcadeArea = 0;
   const firstFloorDrivewayArea = 0;
-  const legalBuildingArea = state.baseArea * weightedCoverage;
-  const roofArea = (state.baseArea * state.landUseOneCoverage) / 8 * state.roofProj樓層;
+  const legalBuildingArea = state.siteArea * weightedCoverage;
+  const roofArea = (state.siteArea * state.coverageRatio) / 8 * state.roofProj樓層;
   const carCount = Math.ceil((allowedTotalVolume + results.machineRoomExemption + results.staircaseExemption) / 120);
   const scooterBikeCount = Math.ceil((allowedTotalVolume + results.machineRoomExemption + results.staircaseExemption) / 100);
   const carSpaceArea = carCount * 40;
@@ -180,26 +195,26 @@ const VolumeCalculator: React.FC = () => {
     designFloors;
   const estimatedFloors = actualBuildingArea ? (aboveGroundFloorArea - roofArea) / actualBuildingArea : 0;
   const floorEfficiency = allowedTotalVolume ? toPing(saleableArea) / toPing(allowedTotalVolume) : 0;
-  const landEfficiency = state.baseArea ? toPing(saleableArea) / toPing(state.baseArea) : 0;
+  const landEfficiency = state.siteArea ? toPing(saleableArea) / toPing(state.siteArea) : 0;
   const singleFloorArea = designFloors ? (toPing(totalFloorArea) + toPing(commonArea)) / designFloors : 0;
   const estimatedUnits = (designFloors - 1) * 8;
-  const builderParking = Math.floor((carCount + 16) * (1 - state.landlordRatio));
+  const builderParking = Math.floor((carCount + 16) * (1 - state.existingBuildingVolume));
   const landlordParking = carCount + 16 - builderParking;
 
   const getBuildingValue = (row: BuildingSheetRow): CellValue => {
     switch (row.row) {
       case 2:
-        return { a: formatPercent(state.landlordRatio), b: '', c: '', d: '' };
+        return { a: formatPercent(state.existingBuildingVolume), b: '', c: '', d: '' };
       case 3:
-        return { a: formatPercent(1 - state.landlordRatio), b: '', c: '', d: '' };
+        return { a: formatPercent(1 - state.existingBuildingVolume), b: '', c: '', d: '' };
       case 4:
-        return { a: formatSmart(state.baseArea), b: '', c: formatSmart(toPing(state.baseArea)), d: '' };
+        return { a: formatSmart(state.siteArea), b: '', c: formatSmart(toPing(state.siteArea)), d: '' };
       case 5:
         return { a: formatPercent(weightedCoverage), b: '', c: formatPercent(results.statutoryFAR), d: '' };
       case 6:
-        return { a: formatSmart(state.landUseOneArea), b: formatPercent(state.landUseOneCoverage), c: formatPercent(state.landUseOneFAR), d: formatPercent(state.excavationRatio) };
+        return { a: formatSmart(state.landUseOneArea), b: formatPercent(state.coverageRatio), c: formatPercent(state.floorAreaRatio), d: formatPercent(state.excavationRatio) };
       case 7:
-        return { a: formatSmart(Math.max(0, state.baseArea - state.landUseOneArea)), b: '0%', c: '0%', d: '' };
+        return { a: formatSmart(Math.max(0, state.siteArea - state.landUseOneArea)), b: '0%', c: '0%', d: '' };
       case 8:
         return { a: formatSmart(state.roadWidth), b: '', c: `○○街(${formatSmart(state.roadWidth)}M)`, d: '' };
       case 10:
@@ -291,15 +306,15 @@ const VolumeCalculator: React.FC = () => {
     }
   };
 
-  const inputFields: Array<{ name: keyof VolumeCalcState; label: string }> = [
-    { name: 'baseArea', label: '基地面積 (㎡)' },
-    { name: 'landlordRatio', label: '地主分回比例' },
-    { name: 'landUseOneCoverage', label: '法定建蔽率' },
-    { name: 'landUseOneFAR', label: '法定容積率' },
-    { name: 'transferBonusRatio', label: '容積移轉比例' },
-    { name: 'disasterBonusRatio', label: '防災/危老比例' },
-    { name: 'otherBonusRatio', label: '其他土管比例' },
-    { name: 'excavationRatio', label: '規劃開挖率' },
+  const inputFields: InputField[] = [
+    { name: 'siteArea', label: '基地面積 (㎡)' },
+    { name: 'existingBuildingVolume', label: '建物原容積(㎡)' },
+    { name: 'landUseZone', label: '土地使用分區', inputType: 'text' },
+    { name: 'floorAreaRatio', label: '容積率(%)', inputType: 'percent' },
+    // { name: 'transferBonusRatio', label: '法定容積' },
+    // { name: 'disasterBonusRatio', label: '防災/危老比例' },
+    // { name: 'otherBonusRatio', label: '其他土管比例' },
+    // { name: 'excavationRatio', label: '規劃開挖率' },
   ];
 
   return (
@@ -307,8 +322,8 @@ const VolumeCalculator: React.FC = () => {
       <div className="mx-auto w-full max-w-[96vw] space-y-8 2xl:max-w-[1800px]">
         <div className="product-card flex items-center justify-between rounded-xl px-6 py-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900">容積獎勵試算</h1>
-            <p className="mt-1 text-base text-slate-500">「都更獎勵」與「建築量體」表格已依照 reference Excel 工作表重建。</p>
+            <h1 className="text-3xl font-bold tracking-tight text-slate-900">臺北市都市更新建築容積獎勵計算平台</h1>
+            <p className="mt-1 text-base text-slate-500">本表依照臺北市都市更新相關法規進行計算</p>
           </div>
           <button type="button" onClick={resetAll} className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50">
             重設表單
@@ -319,24 +334,31 @@ const VolumeCalculator: React.FC = () => {
           <div className="space-y-8 xl:col-span-3">
             <div className="product-card overflow-hidden rounded-xl">
               <div className="section-head border-b border-gray-200 px-6 py-4">
-                <h2 className="text-2xl font-semibold text-slate-900">基本參數</h2>
+                <h2 className="text-2xl font-semibold text-slate-900">基地基本資料</h2>
               </div>
               <div className="grid grid-cols-1 gap-6 p-6">
                 {inputFields.map((field) => (
                   <div className="space-y-2" key={field.name}>
                     <label className="block text-sm font-medium text-slate-700">{field.label}</label>
-                    <input type="number" step="0.01" name={field.name} value={state[field.name] as number} onChange={handleInputChange} className="block h-11 w-full rounded-lg border border-gray-300 bg-slate-50 px-3 hover:bg-white focus:border-primary focus:ring-primary sm:text-sm" />
+                    <input
+                      type={field.inputType === 'text' ? 'text' : 'number'}
+                      step="0.01"
+                      name={field.name}
+                      value={field.inputType === 'percent' ? Number(state[field.name]) * 100 : state[field.name]}
+                      onChange={(event) => handleInputChange(event, field.inputType)}
+                      className="block h-11 w-full rounded-lg border border-gray-300 bg-slate-50 px-3 hover:bg-white focus:border-primary focus:ring-primary sm:text-sm"
+                    />
                   </div>
                 ))}
-                <div className="space-y-2">
+                {/* <div className="space-y-2">
                   <label className="block text-sm font-medium text-slate-700">都更獎勵總計</label>
                   <div className="flex h-11 items-center rounded-lg border border-gray-200 bg-slate-100 px-3 text-sm font-semibold text-slate-700">
                     {formatPercent(urbanTotal)}
                   </div>
-                </div>
+                </div> */}
               </div>
               <div className="flex items-center justify-between border-t border-indigo-100 bg-indigo-50 px-6 py-4">
-                <span className="text-sm font-medium text-indigo-900">法定容積</span>
+                <span className="text-sm font-medium text-indigo-900">法定容積(基地面積×容積率)</span>
                 <span className="text-xl font-bold text-indigo-700">{formatSmart(statutoryVolume)} ㎡</span>
               </div>
             </div>
@@ -376,7 +398,7 @@ const VolumeCalculator: React.FC = () => {
                       ].map(([name, total, apply, factor, note]) => (
                         <tr key={String(name)} className="hover:bg-slate-50">
                           <td className="px-6 py-4 font-medium text-slate-900">{name}</td>
-                          <td className="px-6 py-4 text-right text-slate-600">{formatSmart(allowedTotalVolume)}</td>
+                          <td className="px-6 py-4 text-right text-slate-600">{formatSmart(originalBuildingVolume)}</td>
                           <td className="px-6 py-4 text-right text-slate-600">{formatSmart(statutoryVolume)}</td>
                           <td className="px-6 py-4 text-right text-slate-600">{factor}</td>
                           <td className="px-6 py-4 text-right font-semibold text-slate-900">{formatSmart(total as number)}</td>
@@ -426,6 +448,7 @@ const VolumeCalculator: React.FC = () => {
                         const area = statutoryVolume * percent;
                         const mergeSubtotalBlankStandard = Boolean(row.isSubtotal && !row.standard);
                         const mergeUrbanTotalBlankStandard = row.row === 30 && !row.standard;
+                        const optionValues = row.options?.includes(0) ? row.options : row.options ? [0, ...row.options] : [];
                         return (
                           <tr key={row.row} className={`${row.isSubtotal || row.isTotal ? 'bg-slate-50' : 'hover:bg-slate-50'} ${row.row >= 27 && row.row < 29 ? 'urban-implementation-row' : ''}`}>
                             {row.row === 6 && (
@@ -513,12 +536,21 @@ const VolumeCalculator: React.FC = () => {
                               {row.ruleKey ? (
                                 row.options ? (
                                   <select value={rules[row.ruleKey]} onChange={(e) => handleRuleChange(row.ruleKey as RuleKey, e.target.value)} className="block w-full rounded-md border-gray-300 text-center shadow-sm focus:border-primary focus:ring-primary sm:text-sm">
-                                    {row.options.map((option) => (
+                                    {optionValues.map((option) => (
                                       <option key={option} value={option}>{formatPercent(option)}</option>
                                     ))}
                                   </select>
                                 ) : (
-                                  <input type="number" step="0.01" value={rules[row.ruleKey]} onChange={(e) => handleRuleChange(row.ruleKey as RuleKey, e.target.value)} className="block w-full rounded-md border-gray-300 px-3 py-2 text-center shadow-sm focus:border-primary focus:ring-primary sm:text-sm" />
+                                  <div className="relative">
+                                    <input
+                                      type="number"
+                                      step="0.01"
+                                      value={formatSmart(rules[row.ruleKey] * 100)}
+                                      onChange={(e) => handleRulePercentInputChange(row.ruleKey as RuleKey, e.target.value)}
+                                      className="block w-full rounded-md border-gray-300 px-3 py-2 pr-8 text-center shadow-sm focus:border-primary focus:ring-primary sm:text-sm"
+                                    />
+                                    <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-slate-500">%</span>
+                                  </div>
                                 )
                               ) : (
                                 <div className="text-center font-semibold text-slate-700">{formatPercent(percent)}</div>

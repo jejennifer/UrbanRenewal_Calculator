@@ -3,15 +3,15 @@ import type { VolumeCalcState, VolumeCalcResults } from '../types';
 
 export const useVolumeMath = (state: VolumeCalcState): VolumeCalcResults => {
   return useMemo(() => {
-    // 1. 公司分回比例 (C3) = 1 - 地主分回比例 (C2)
-    const companyRatio = 1 - state.landlordRatio;
+    // 1. 公司分回比例 (C3) = 1 - 建物原容積 (C2)
+    const companyRatio = 1 - state.existingBuildingVolume;
 
     // 2. 法定容積率 (E5) = (土地使用分區1 面積 * 土地使用分區1 容積率) / 基地面積
     // Note: Assuming single use zone for now as per current Excel extract
-    const statutoryFAR = (state.landUseOneArea * state.landUseOneFAR) / state.baseArea;
+    const statutoryFAR = (state.landUseOneArea * state.floorAreaRatio) / state.siteArea;
 
     // 3. 基準容積 (C14) = 基地面積 * 法定容積率
-    const statutoryVolume = state.baseArea * statutoryFAR;
+    const statutoryVolume = state.siteArea * statutoryFAR;
 
     // 4. 獎勵容積總合 (C19) area = 基準容積 * (防災 + 都市更新 + 其他)
     const bonusRatioSum = state.disasterBonusRatio + state.urbanRenewalBonusRatio + state.otherBonusRatio;
@@ -33,7 +33,7 @@ export const useVolumeMath = (state: VolumeCalcState): VolumeCalcResults => {
 
     // 8. 屋突面積 (C24) = (可用基地面積 * 規劃建蔽率) / 8 * 屋突數
     // Note: C10 in Excel is "可用基地面積", usually same as Base Area
-    const roofArea = (state.baseArea * state.landUseOneCoverage) / 8 * state.roofProj樓層;
+    const roofArea = (state.siteArea * state.coverageRatio) / 8 * state.roofProj樓層;
 
     // 9. 地上層總樓地板面積 (C38)
     // Formula: 法定騎樓 + 允建總容積 + 梯廳免計 + 1F車道 + 機房免計 + 屋突總面積
@@ -42,7 +42,7 @@ export const useVolumeMath = (state: VolumeCalcState): VolumeCalcResults => {
 
     // 10. 地下層計算
     // 地下層單層面積 (C32) = 基地面積 * 規劃開挖率
-    const basementSingleFloorArea = state.baseArea * state.excavationRatio;
+    const basementSingleFloorArea = state.siteArea * state.excavationRatio;
 
     // 地下室開挖面積概估 (C36)
     // Sum of parking areas + basement machine room

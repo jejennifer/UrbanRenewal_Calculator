@@ -1,11 +1,11 @@
 export interface VolumeCalcState {
   // Inputs (Red fonts in Excel / Top bar inputs)
-  landlordRatio: number; // 地主分回比例 (C2)
-  baseArea: number; // 基地面積 (C4)
+  existingBuildingVolume: number; // 建物原容積 (C2)
+  siteArea: number; // 基地面積 (C4)
   coverageRatio: number; // 法定建蔽率 (C5 - derived but user editable in current logic)
   landUseOneArea: number; // 土地使用分區1 面積 (C6)
-  landUseOneCoverage: number; // 土地使用分區1 建蔽率 (D6)
-  landUseOneFAR: number; // 土地使用分區1 容積率 (E6)
+  landUseZone: string; // 土地使用分區 (D6)
+  floorAreaRatio: number; // 容積率 (E6)
   roadWidth: number; // 面前道路寬度 (C8)
   
   // Bonus Ratios (Outputs from other sheets or manual inputs)
@@ -38,12 +38,12 @@ export interface VolumeCalcResults {
 }
 
 export const INITIAL_STATE: VolumeCalcState = {
-  landlordRatio: 0.6,
-  baseArea: 1029,
+  existingBuildingVolume: 3171.89,
+  siteArea: 1029,
   coverageRatio: 0.45,
   landUseOneArea: 1029,
-  landUseOneCoverage: 0.45,
-  landUseOneFAR: 2.25,
+  landUseZone: '第三種住宅區',
+  floorAreaRatio: 2.25,
   roadWidth: 11,
   transferBonusRatio: 0,
   disasterBonusRatio: 0,
