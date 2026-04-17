@@ -254,94 +254,96 @@ const VolumeCalculator: React.FC = () => {
       case 5:
         return { a: formatPercent(c5), b: '', c: formatPercent(e5), d: '' };
       case 6:
+        return { a: formatPercent(state.coverageRatio), b: '', c: '', d: '' };
+      case 9:
         return { a: formatSmart(c6), b: formatPercent(state.coverageRatio), c: formatPercent(state.floorAreaRatio), d: formatPercent(state.excavationRatio) };
-      case 7:
-        return { a: formatSmart(c7), b: formatPercent(d7), c: formatPercent(e7), d: '' };
-      case 8:
-        return { a: formatSmart(state.roadWidth), b: '', c: `○○街(${formatSmart(state.roadWidth)}M)`, d: '' };
       case 10:
-        return { a: formatSmart(c10), b: formatSmart(d10), c: '', d: '' };
+        return { a: formatSmart(c7), b: formatPercent(d7), c: formatPercent(e7), d: '' };
       case 11:
-        return { a: formatSmart(c11), b: formatSmart(d11), c: '', d: '' };
+        return { a: formatSmart(state.roadWidth), b: '', c: `○○街(${formatSmart(state.roadWidth)}M)`, d: '' };
       case 12:
-        return { a: formatSmart(c12), b: formatSmart(d12), c: formatPercent(e12), d: '' };
+        return { a: formatSmart(c10), b: formatSmart(d10), c: '', d: '' };
       case 13:
-        return { a: formatSmart(c13), b: formatSmart(d13), c: formatPercent(e13), d: '' };
+        return { a: formatSmart(c11), b: formatSmart(d11), c: '', d: '' };
       case 14:
-        return { a: formatSmart(c14), b: formatSmart(d14), c: formatPercent(e5), d: '' };
+        return { a: formatSmart(c12), b: formatSmart(d12), c: formatPercent(e12), d: '' };
       case 15:
-        return { a: formatSmart(c15), b: formatSmart(d15), c: formatPercent(state.transferBonusRatio), d: '' };
+        return { a: formatSmart(c13), b: formatSmart(d13), c: formatPercent(e13), d: '' };
       case 16:
-        return { a: formatSmart(c16), b: formatSmart(d16), c: formatPercent(state.disasterBonusRatio), d: '' };
+        return { a: formatSmart(c14), b: formatSmart(d14), c: formatPercent(e5), d: '' };
       case 17:
-        return { a: formatSmart(c17), b: formatSmart(d17), c: formatPercent(urbanTotal), d: '' };
+        return { a: formatSmart(c15), b: formatSmart(d15), c: formatPercent(state.transferBonusRatio), d: '' };
       case 18:
-        return { a: formatSmart(c18), b: formatSmart(d18), c: formatPercent(state.otherBonusRatio), d: '' };
+        return { a: formatSmart(c16), b: formatSmart(d16), c: formatPercent(state.disasterBonusRatio), d: '' };
       case 19:
-        return { a: formatSmart(c19), b: formatSmart(d19), c: formatPercent(e19), d: '' };
+        return { a: formatSmart(c17), b: formatSmart(d17), c: formatPercent(urbanTotal), d: '' };
       case 20:
-        return { a: formatSmart(c20), b: formatSmart(d20), c: formatPercent(e20), d: '' };
+        return { a: formatSmart(c18), b: formatSmart(d18), c: formatPercent(state.otherBonusRatio), d: '' };
       case 21:
-        return { a: formatSmart(c21), b: formatSmart(d21), c: formatPercent(state.machineRoomRatio), d: '' };
+        return { a: formatSmart(c19), b: formatSmart(d19), c: formatPercent(e19), d: '' };
       case 22:
-        return { a: formatSmart(c22), b: formatSmart(d22), c: formatPercent(state.staircaseRatio), d: '' };
+        return { a: formatSmart(c20), b: formatSmart(d20), c: formatPercent(e20), d: '' };
       case 23:
-        return { a: formatSmart(c23), b: formatSmart(d23), c: '', d: '' };
+        return { a: formatSmart(c21), b: formatSmart(d21), c: formatPercent(state.machineRoomRatio), d: '' };
       case 24:
-        return { a: formatSmart(c24), b: formatSmart(d24), c: formatSmart(state.roofProj樓層), d: '' };
+        return { a: formatSmart(c22), b: formatSmart(d22), c: formatPercent(state.staircaseRatio), d: '' };
       case 25:
-        return { a: formatSmart(c25), b: formatSmart(d25), c: formatPercent(state.balconyRatio), d: '' };
+        return { a: formatSmart(c23), b: formatSmart(d23), c: '', d: '' };
       case 26:
-        return { a: formatSmart(c26), b: formatSmart(d26), c: formatPercent(state.rainShieldRatio), d: '' };
+        return { a: formatSmart(c24), b: formatSmart(d24), c: formatSmart(state.roofProj樓層), d: '' };
       case 27:
-        return { a: formatSmart(c27), b: formatSmart(d27), c: formatSmart(e27), d: '' };
+        return { a: formatSmart(c25), b: formatSmart(d25), c: formatPercent(state.balconyRatio), d: '' };
       case 28:
-        return { a: formatSmart(c28), b: formatSmart(d28), c: formatSmart(e28), d: '' };
+        return { a: formatSmart(c26), b: formatSmart(d26), c: formatPercent(state.rainShieldRatio), d: '' };
       case 29:
-        return { a: formatSmart(c29), b: formatSmart(d29), c: formatSmart(state.carParkingAreaPerSpace), d: '' };
+        return { a: formatSmart(c27), b: formatSmart(d27), c: formatSmart(e27), d: '' };
       case 30:
-        return { a: formatSmart(c30), b: formatSmart(d30), c: formatSmart(state.scooterParkingAreaPerSpace), d: '' };
+        return { a: formatSmart(c28), b: formatSmart(d28), c: formatSmart(e28), d: '' };
       case 31:
-        return { a: formatSmart(c31), b: formatSmart(d31), c: formatSmart(state.bikeParkingAreaPerSpace), d: '' };
+        return { a: formatSmart(c29), b: formatSmart(d29), c: formatSmart(state.carParkingAreaPerSpace), d: '' };
       case 32:
-        return { a: formatSmart(c32), b: formatSmart(d32), c: formatSmart(e32), d: '' };
+        return { a: formatSmart(c30), b: formatSmart(d30), c: formatSmart(state.scooterParkingAreaPerSpace), d: '' };
       case 33:
-        return { a: formatSmart(c33), b: formatSmart(d33), c: '', d: '' };
+        return { a: formatSmart(c31), b: formatSmart(d31), c: formatSmart(state.bikeParkingAreaPerSpace), d: '' };
       case 34:
-        return { a: formatSmart(c34), b: formatSmart(d34), c: formatPercent(state.basementMachineRoomRatio), d: '' };
+        return { a: formatSmart(c32), b: formatSmart(d32), c: formatSmart(e32), d: '' };
       case 35:
-        return { a: formatSmart(c35), b: formatSmart(d35), c: e35, d: formatPercent(f35) };
+        return { a: formatSmart(c33), b: formatSmart(d33), c: '', d: '' };
       case 36:
-        return { a: formatSmart(c36), b: formatSmart(d36), c: '', d: '' };
+        return { a: formatSmart(c34), b: formatSmart(d34), c: formatPercent(state.basementMachineRoomRatio), d: '' };
       case 37:
-        return { a: formatSmart(c37), b: formatSmart(d37), c: '', d: '' };
+        return { a: formatSmart(c35), b: formatSmart(d35), c: e35, d: formatPercent(f35) };
       case 38:
-        return { a: formatSmart(c38), b: formatSmart(d38), c: '', d: '' };
+        return { a: formatSmart(c36), b: formatSmart(d36), c: '', d: '' };
       case 39:
-        return { a: formatSmart(c39), b: formatSmart(d39), c: '', d: '' };
+        return { a: formatSmart(c37), b: formatSmart(d37), c: '', d: '' };
       case 40:
-        return { a: formatSmart(c40), b: formatSmart(d40), c: '', d: '' };
+        return { a: formatSmart(c38), b: formatSmart(d38), c: '', d: '' };
       case 41:
-        return { a: formatSmart(c41), b: formatSmart(d41), c: formatSmart(e41), d: '' };
+        return { a: formatSmart(c39), b: formatSmart(d39), c: '', d: '' };
       case 42:
-        return { a: formatSmart(c42), b: formatSmart(d42), c: formatPercent(e42), d: '' };
+        return { a: formatSmart(c40), b: formatSmart(d40), c: '', d: '' };
       case 43:
-        return { a: formatSmart(c43), b: '', c: '', d: '' };
+        return { a: formatSmart(c41), b: formatSmart(d41), c: formatSmart(e41), d: '' };
       case 44:
-        return { a: formatSmart(c44), b: '', c: '', d: '' };
+        return { a: formatSmart(c42), b: formatSmart(d42), c: formatPercent(e42), d: '' };
       case 45:
-        return { a: formatSmart(c45), b: formatSmart(d45), c: '', d: '' };
+        return { a: formatSmart(c43), b: '', c: '', d: '' };
       case 46:
-        return { a: formatSmart(state.buildingDesignFloors), b: formatSmart(d46), c: '', d: '' };
+        return { a: formatSmart(c44), b: '', c: '', d: '' };
       case 47:
-        return { a: formatSmart(state.unitsPerTypicalFloor), b: formatSmart(d47), c: formatSmart(e47), d: '' };
+        return { a: formatSmart(c45), b: formatSmart(d45), c: '', d: '' };
       case 48:
-        return { a: formatSmart(c48), b: '', c: '', d: '' };
+        return { a: formatSmart(state.buildingDesignFloors), b: formatSmart(d46), c: '', d: '' };
       case 49:
-        return { a: formatSmart(c49), b: '', c: '', d: '' };
+        return { a: formatSmart(state.unitsPerTypicalFloor), b: formatSmart(d47), c: formatSmart(e47), d: '' };
       case 50:
-        return { a: formatSmart(c50), b: '', c: '', d: '' };
+        return { a: formatSmart(c48), b: '', c: '', d: '' };
       case 51:
+        return { a: formatSmart(c49), b: '', c: '', d: '' };
+      case 52:
+        return { a: formatSmart(c50), b: '', c: '', d: '' };
+      case 53:
         return { a: formatSmart(c51), b: '', c: formatSmart(e51), d: '' };
       default:
         return { a: '', b: '', c: '', d: '' };
@@ -353,10 +355,6 @@ const VolumeCalculator: React.FC = () => {
     { name: 'existingBuildingVolume', label: '建物原容積(㎡)' },
     { name: 'landUseZone', label: '土地使用分區', inputType: 'text' },
     { name: 'floorAreaRatio', label: '容積率(%)', inputType: 'percent' },
-    // { name: 'transferBonusRatio', label: '法定容積' },
-    // { name: 'disasterBonusRatio', label: '防災/危老比例' },
-    // { name: 'otherBonusRatio', label: '其他土管比例' },
-    // { name: 'excavationRatio', label: '規劃開挖率' },
   ];
 
   const buildingSections = BUILDING_SHEET_ROWS.reduce<Array<{ title: string; rows: BuildingSheetRow[] }>>(
@@ -369,22 +367,32 @@ const VolumeCalculator: React.FC = () => {
     },
     [],
   );
+  const topBuildingSections = buildingSections.filter((section) =>
+    ['分回比例', '個案基本資料'].includes(section.title),
+  );
+  const remainingBuildingSections = buildingSections.filter(
+    (section) => !['分回比例', '個案基本資料'].includes(section.title),
+  );
   const buildingInputCells: Partial<Record<number, Partial<Record<BuildingValueKey, BuildingInputCell>>>> = {
     2: { a: { field: 'ownerShareRatio', inputType: 'percent' } },
     6: {
-      b: { field: 'coverageRatio', inputType: 'percent' },
-      c: { field: 'floorAreaRatio', inputType: 'percent' },
-      d: { field: 'excavationRatio', inputType: 'percent' },
+      a: { field: 'coverageRatio', inputType: 'percent' },
     },
-    8: { a: { field: 'roadWidth' } },
-    11: { a: { field: 'legalArcadeArea' } },
-    15: { c: { field: 'transferBonusRatio', inputType: 'percent' } },
-    16: { c: { field: 'disasterBonusRatio', inputType: 'percent' } },
-    18: { c: { field: 'otherBonusRatio', inputType: 'percent' } },
-    27: { b: { field: 'customCarParkingSpaces' } },
-    29: { c: { field: 'carParkingAreaPerSpace' } },
-    46: { a: { field: 'buildingDesignFloors' } },
-    47: { a: { field: 'unitsPerTypicalFloor' } },
+    7: {
+      a: { field: 'floorAreaRatio', inputType: 'percent' },
+    },
+    8: {
+      a: { field: 'excavationRatio', inputType: 'percent' },
+    },
+    11: { a: { field: 'roadWidth' } },
+    14: { a: { field: 'legalArcadeArea' } },
+    18: { c: { field: 'transferBonusRatio', inputType: 'percent' } },
+    19: { c: { field: 'disasterBonusRatio', inputType: 'percent' } },
+    21: { c: { field: 'otherBonusRatio', inputType: 'percent' } },
+    30: { b: { field: 'customCarParkingSpaces' } },
+    32: { c: { field: 'carParkingAreaPerSpace' } },
+    49: { a: { field: 'buildingDesignFloors' } },
+    50: { a: { field: 'unitsPerTypicalFloor' } },
   };
   const renderBuildingValue = (row: BuildingSheetRow, key: BuildingValueKey, value: string) => {
     const input = buildingInputCells[row.row]?.[key];
@@ -679,7 +687,17 @@ const VolumeCalculator: React.FC = () => {
                   <h2 className="text-lg font-semibold text-slate-900">建築量體分析表</h2>
                   <p className="mt-1 text-sm text-slate-500">依分類拆成卡片顯示，方便逐段檢視建築量體試算結果。</p>
                 </div>
-                {buildingSections.map((section) => (
+                <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+                  {topBuildingSections.map((section) => (
+                    <BuildingSectionCard
+                      key={section.title}
+                      section={section}
+                      getValue={getBuildingValue}
+                      renderValue={renderBuildingValue}
+                    />
+                  ))}
+                </div>
+                {remainingBuildingSections.map((section) => (
                   <BuildingSectionCard
                     key={section.title}
                     section={section}

@@ -17,16 +17,30 @@ const FULL_HEADERS = ['項目', '數值一', '數值二', '數值三', '數值�
 
 const BuildingSectionCard = ({ section, getValue, renderValue }: BuildingSectionCardProps) => {
   const isShareSection = section.title === '分回比例';
-  const headers = FULL_HEADERS;
+  const isProjectInfoSection = section.title === '個案基本資料';
+
+  const headers = isProjectInfoSection
+    ? ['項目', '數值一', '數值三']
+    : FULL_HEADERS;
+
+
+  const cardClassName = `product-card overflow-hidden rounded-xl border border-gray-100 shadow-sm ${isShareSection ? 'building-share-card' : ''}`;
+  const headerClassName = isShareSection
+    ? 'section-head border-b border-gray-200 bg-slate-50/50 px-6 py-3'
+    : 'section-head border-b border-gray-200 bg-slate-50/50 px-6 py-4';
+  const titleClassName = 'text-base font-semibold text-slate-900';
+  const cellClassName = isShareSection
+    ? 'px-5 py-2 text-center text-slate-700'
+    : 'px-5 py-3 text-center text-slate-700';
 
   return (
-    <div className="product-card overflow-hidden rounded-xl border border-gray-100 shadow-sm">
-      <div className="section-head border-b border-gray-200 bg-slate-50/50 px-6 py-4">
-        <h3 className="text-base font-semibold text-slate-900">{section.title}</h3>
+    <div className={cardClassName}>
+      <div className={headerClassName}>
+        <h3 className={titleClassName}>{section.title}</h3>
       </div>
       <div className="overflow-x-auto">
         <table className="min-w-full table-auto divide-y divide-gray-200 text-sm">
-          {!isShareSection && (
+          {!isShareSection && !isProjectInfoSection && (
             <thead className="bg-slate-50">
               <tr>
                 {headers.map((header) => (
@@ -42,9 +56,12 @@ const BuildingSectionCard = ({ section, getValue, renderValue }: BuildingSection
               const value = getValue(row);
               return (
                 <tr key={row.row} className="hover:bg-slate-50">
-                  <td className="px-5 py-3 text-center text-slate-700">{row.item || section.title}</td>
-                  <td className="px-5 py-3 text-center text-slate-700">{renderValue(row, 'a', value.a)}</td>
-                  {!isShareSection && (
+                  <td className={cellClassName}>{row.item || section.title}</td>
+                  <td className={cellClassName}>{renderValue(row, 'a', value.a)}</td>
+                  {isProjectInfoSection && (
+                    <td className="px-5 py-3 text-center text-slate-700">{renderValue(row, 'c', value.c)}</td>
+                  )}
+                  {!isShareSection && !isProjectInfoSection && (
                     <>
                       <td className="px-5 py-3 text-center text-slate-700">{renderValue(row, 'b', value.b)}</td>
                       <td className="px-5 py-3 text-center text-slate-700">{renderValue(row, 'c', value.c)}</td>
