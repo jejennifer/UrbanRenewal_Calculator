@@ -250,7 +250,7 @@ const VolumeCalculator: React.FC = () => {
       case 3:
         return { a: formatPercent(1 - state.ownerShareRatio), b: '', c: '', d: '' };
       case 4:
-        return { a: formatSmart(c4), b: '', c: formatSmart(e4), d: '' };
+        return { a: `${formatSmart(c4)} ㎡`, b: '', c: ` = ${formatSmart(e4)} 坪`, d: '' };
       case 5:
         return { a: formatPercent(c5), b: '', c: formatPercent(e5), d: '' };
       case 6:
@@ -260,7 +260,7 @@ const VolumeCalculator: React.FC = () => {
       case 10:
         return { a: formatSmart(c7), b: formatPercent(d7), c: formatPercent(e7), d: '' };
       case 11:
-        return { a: formatSmart(state.roadWidth), b: '', c: `○○街(${formatSmart(state.roadWidth)}M)`, d: '' };
+        return { a: `${formatSmart(state.roadWidth)} m`, b: '', c: `○○街(${formatSmart(state.roadWidth)} m)`, d: '' };
       case 12:
         return { a: formatSmart(c10), b: formatSmart(d10), c: '', d: '' };
       case 13:
@@ -367,9 +367,8 @@ const VolumeCalculator: React.FC = () => {
     },
     [],
   );
-  const topBuildingSections = buildingSections.filter((section) =>
-    ['分回比例', '個案基本資料'].includes(section.title),
-  );
+  const shareRatioSection = buildingSections.find((section) => section.title === '分回比例');
+  const projectInfoSection = buildingSections.find((section) => section.title === '個案基本資料');
   const remainingBuildingSections = buildingSections.filter(
     (section) => !['分回比例', '個案基本資料'].includes(section.title),
   );
@@ -401,6 +400,7 @@ const VolumeCalculator: React.FC = () => {
     }
     const fieldValue = state[input.field];
     const displayValue = input.inputType === 'percent' ? Number(fieldValue) * 100 : fieldValue;
+    const suffix = input.inputType === 'percent' ? '%' : input.field === 'roadWidth' ? 'm' : '';
     return (
       <div className="relative">
         <input
@@ -409,10 +409,10 @@ const VolumeCalculator: React.FC = () => {
           value={displayValue}
           onChange={(event) => handleInputChange(event, input.inputType)}
           name={input.field}
-          className={`block w-full rounded-md border-gray-300 px-2 py-1.5 text-center text-xs shadow-sm focus:border-primary focus:ring-primary ${input.inputType === 'percent' ? 'pr-7' : ''}`}
+          className={`block w-full rounded-md border-gray-300 px-2 py-1.5 text-center text-sm shadow-sm focus:border-primary focus:ring-primary ${suffix ? 'pr-7' : ''}`}
         />
-        {input.inputType === 'percent' && (
-          <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-[11px] font-medium text-slate-500">%</span>
+        {suffix && (
+          <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-sm font-medium text-slate-500">{suffix}</span>
         )}
       </div>
     );
@@ -687,16 +687,14 @@ const VolumeCalculator: React.FC = () => {
                   <h2 className="text-lg font-semibold text-slate-900">建築量體分析表</h2>
                   <p className="mt-1 text-sm text-slate-500">依分類拆成卡片顯示，方便逐段檢視建築量體試算結果。</p>
                 </div>
-                <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-                  {topBuildingSections.map((section) => (
-                    <BuildingSectionCard
-                      key={section.title}
-                      section={section}
-                      getValue={getBuildingValue}
-                      renderValue={renderBuildingValue}
-                    />
-                  ))}
-                </div>
+                {projectInfoSection && (
+                  <BuildingSectionCard
+                    section={projectInfoSection}
+                    leadingSection={shareRatioSection}
+                    getValue={getBuildingValue}
+                    renderValue={renderBuildingValue}
+                  />
+                )}
                 {remainingBuildingSections.map((section) => (
                   <BuildingSectionCard
                     key={section.title}

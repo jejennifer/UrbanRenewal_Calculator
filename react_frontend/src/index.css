@@ -150,3 +150,16 @@ body {
 .urban-calc-note-cell {
   text-align: left !important;
 }
+
+.building-section-table {
+  border-collapse: collapse;
+  width: max-content;
+}
+
+.building-section-table th,
+.building-section-table td {
+  border: 1px solid rgb(226 232 240);
+  height: 3.5rem;
+  vertical-align: middle;
+  white-space: nowrap;
+}
