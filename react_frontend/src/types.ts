@@ -13,7 +13,7 @@ export interface VolumeCalcState {
   // Bonus Ratios (Outputs from other sheets or manual inputs)
   transferBonusRatio: number; // 容積移轉 (E15)
   disasterBonusRatio: number; // 防災/危老獎勵 (E16)
-  urbanRenewalBonusRatio: number; // 都市更新獎勵 (E17)
+  buildingUrbanRenewalBonusRatio: number; // 都市更新獎勵 (E17)
   otherBonusRatio: number; // 其他土管獎勵 (E18)
   
   // Additional Inputs
@@ -60,7 +60,7 @@ export const INITIAL_STATE: VolumeCalcState = {
   legalArcadeArea: 0,
   transferBonusRatio: 0,
   disasterBonusRatio: 0,
-  urbanRenewalBonusRatio: 0.7,
+  buildingUrbanRenewalBonusRatio: 0.7,
   otherBonusRatio: 0,
   machineRoomRatio: 0.15,
   staircaseRatio: 0.05,
