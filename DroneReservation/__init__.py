@@ -1,1 +1,0 @@
-# DroneReservation Django App

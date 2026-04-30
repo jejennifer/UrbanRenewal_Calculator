@@ -1,1 +1,0 @@
-# FinanceInsight App

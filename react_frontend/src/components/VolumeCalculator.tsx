@@ -32,6 +32,7 @@ const formatNum = (num: number, decimals = 2) =>
 const formatSmart = (num: number) => formatNum(num, Number.isInteger(num) ? 0 : 2);
 const toPing = (sqm: number) => sqm * 0.3025;
 const formatPercent = (value: number) => `${formatSmart(value * 100)}%`;
+const formatPercentInputValue = (value: number) => Number((value * 100).toFixed(2));
 
 const getUrbanPercent = (
   row: UrbanSheetRow,
@@ -119,6 +120,10 @@ const VolumeCalculator: React.FC = () => {
     setState((prev) => ({ ...prev, [name]: nextValue }));
   };
 
+  const selectNumberInput = (event: React.FocusEvent<HTMLInputElement>) => {
+    event.currentTarget.select();
+  };
+
   const handleRuleChange = (key: RuleKey, value: string) => {
     setRules((prev) => ({ ...prev, [key]: parseFloat(value) || 0 }));
   };
@@ -166,11 +171,11 @@ const VolumeCalculator: React.FC = () => {
   const d15 = toPing(c15);
   const c16 = c14 * state.disasterBonusRatio;
   const d16 = toPing(c16);
-  const c17 = c14 * urbanTotal;
+  const c17 = c14 * state.buildingUrbanRenewalBonusRatio;
   const d17 = toPing(c17);
   const c18 = c14 * state.otherBonusRatio;
   const d18 = toPing(c18);
-  const e19 = state.disasterBonusRatio + urbanTotal + state.otherBonusRatio;
+  const e19 = state.disasterBonusRatio + state.buildingUrbanRenewalBonusRatio + state.otherBonusRatio;
   const c19 = c14 * e19;
   const d19 = toPing(c19);
   const c20 = c14 + c15 + c19;
@@ -262,39 +267,39 @@ const VolumeCalculator: React.FC = () => {
       case 11:
         return { a: `${formatSmart(state.roadWidth)} m`, b: '', c: `○○街(${formatSmart(state.roadWidth)} m)`, d: '' };
       case 12:
-        return { a: formatSmart(c10), b: formatSmart(d10), c: '', d: '' };
+        return { a: `${formatSmart(c10)} ㎡`, b: `= ${formatSmart(d10)} 坪`, c: '', d: '' };
       case 13:
-        return { a: formatSmart(c11), b: formatSmart(d11), c: '', d: '' };
+        return { a: `${formatSmart(c11)} ㎡`, b: `= ${formatSmart(d11)} 坪`, c: '', d: '' };
       case 14:
-        return { a: formatSmart(c12), b: formatSmart(d12), c: formatPercent(e12), d: '' };
+        return { a: `${formatSmart(c12)} ㎡`, b: `= ${formatSmart(d12)} 坪`, c: formatPercent(e12), d: '' };
       case 15:
-        return { a: formatSmart(c13), b: formatSmart(d13), c: formatPercent(e13), d: '' };
+        return { a: `${formatSmart(c13)} ㎡`, b: `= ${formatSmart(d13)} 坪`, c: formatPercent(e13), d: '' };
       case 16:
-        return { a: formatSmart(c14), b: formatSmart(d14), c: formatPercent(e5), d: '' };
+        return { a: `${formatSmart(c14)} ㎡`, b: `= ${formatSmart(d14)} 坪`, c: formatPercent(e5), d: '' };
       case 17:
-        return { a: formatSmart(c15), b: formatSmart(d15), c: formatPercent(state.transferBonusRatio), d: '' };
+        return { a: `${formatSmart(c15)} ㎡`, b: `= ${formatSmart(d15)} 坪`, c: formatPercent(state.transferBonusRatio), d: '' };
       case 18:
-        return { a: formatSmart(c16), b: formatSmart(d16), c: formatPercent(state.disasterBonusRatio), d: '' };
+        return { a: `${formatSmart(c16)} ㎡`, b: `= ${formatSmart(d16)} 坪`, c: formatPercent(state.disasterBonusRatio), d: '' };
       case 19:
-        return { a: formatSmart(c17), b: formatSmart(d17), c: formatPercent(urbanTotal), d: '' };
+        return { a: `${formatSmart(c17)} ㎡`, b: `= ${formatSmart(d17)} 坪`, c: formatPercent(state.buildingUrbanRenewalBonusRatio), d: '' };
       case 20:
-        return { a: formatSmart(c18), b: formatSmart(d18), c: formatPercent(state.otherBonusRatio), d: '' };
+        return { a: `${formatSmart(c18)} ㎡`, b: `= ${formatSmart(d18)} 坪`, c: formatPercent(state.otherBonusRatio), d: '' };
       case 21:
-        return { a: formatSmart(c19), b: formatSmart(d19), c: formatPercent(e19), d: '' };
+        return { a: `${formatSmart(c19)} ㎡`, b: `= ${formatSmart(d19)} 坪`, c: formatPercent(e19), d: '' };
       case 22:
-        return { a: formatSmart(c20), b: formatSmart(d20), c: formatPercent(e20), d: '' };
+        return { a: `${formatSmart(c20)} ㎡`, b: `= ${formatSmart(d20)} 坪`, c: formatPercent(e20), d: '' };
       case 23:
-        return { a: formatSmart(c21), b: formatSmart(d21), c: formatPercent(state.machineRoomRatio), d: '' };
+        return { a: `${formatSmart(c21)} ㎡`, b: `= ${formatSmart(d21)} 坪`, c: formatPercent(state.machineRoomRatio), d: '' };
       case 24:
-        return { a: formatSmart(c22), b: formatSmart(d22), c: formatPercent(state.staircaseRatio), d: '' };
+        return { a: `${formatSmart(c22)} ㎡`, b: `= ${formatSmart(d22)} 坪`, c: formatPercent(state.staircaseRatio), d: '' };
       case 25:
-        return { a: formatSmart(c23), b: formatSmart(d23), c: '', d: '' };
+        return { a: `${formatSmart(c23)} ㎡`, b: `= ${formatSmart(d23)} 坪`, c: '', d: '' };
       case 26:
-        return { a: formatSmart(c24), b: formatSmart(d24), c: formatSmart(state.roofProj樓層), d: '' };
+        return { a: `${formatSmart(c24)} ㎡`, b: `= ${formatSmart(d24)} 坪`, c: formatSmart(state.roofProj樓層), d: '' };
       case 27:
-        return { a: formatSmart(c25), b: formatSmart(d25), c: formatPercent(state.balconyRatio), d: '' };
+        return { a: `${formatSmart(c25)} ㎡`, b: `= ${formatSmart(d25)} 坪`, c: formatPercent(state.balconyRatio), d: '' };
       case 28:
-        return { a: formatSmart(c26), b: formatSmart(d26), c: formatPercent(state.rainShieldRatio), d: '' };
+        return { a: `${formatSmart(c26)} ㎡`, b: `= ${formatSmart(d26)} 坪`, c: formatPercent(state.rainShieldRatio), d: '' };
       case 29:
         return { a: formatSmart(c27), b: formatSmart(d27), c: formatSmart(e27), d: '' };
       case 30:
@@ -318,19 +323,19 @@ const VolumeCalculator: React.FC = () => {
       case 39:
         return { a: formatSmart(c37), b: formatSmart(d37), c: '', d: '' };
       case 40:
-        return { a: formatSmart(c38), b: formatSmart(d38), c: '', d: '' };
+        return { a: `${formatSmart(c38)} ㎡`, b: `= ${formatSmart(d38)} 坪`, c: '', d: '' };
       case 41:
-        return { a: formatSmart(c39), b: formatSmart(d39), c: '', d: '' };
+        return { a: `${formatSmart(c39)} ㎡`, b: `= ${formatSmart(d39)} 坪`, c: '', d: '' };
       case 42:
-        return { a: formatSmart(c40), b: formatSmart(d40), c: '', d: '' };
+        return { a: `${formatSmart(c40)} ㎡`, b: `= ${formatSmart(d40)} 坪`, c: '', d: '' };
       case 43:
-        return { a: formatSmart(c41), b: formatSmart(d41), c: formatSmart(e41), d: '' };
+        return { a: `${formatSmart(c41)} ㎡`, b: `= ${formatSmart(d41)} 坪`, c: formatSmart(e41), d: '' };
       case 44:
-        return { a: formatSmart(c42), b: formatSmart(d42), c: formatPercent(e42), d: '' };
+        return { a: `${formatSmart(c42)} ㎡`, b: `= ${formatSmart(d42)} 坪`, c: formatPercent(e42), d: '' };
       case 45:
-        return { a: formatSmart(c43), b: '', c: '', d: '' };
+        return { a: '' , b: '', c: formatSmart(c43), d: '' };
       case 46:
-        return { a: formatSmart(c44), b: '', c: '', d: '' };
+        return { a: '' , b: '', c: formatSmart(c44), d: '' };
       case 47:
         return { a: formatSmart(c45), b: formatSmart(d45), c: '', d: '' };
       case 48:
@@ -357,10 +362,24 @@ const VolumeCalculator: React.FC = () => {
     { name: 'floorAreaRatio', label: '容積率(%)', inputType: 'percent' },
   ];
 
+  const summarySectionTitle = '樓地板面積與坪效';
+  const mergedSummaryGroups = new Set([
+    '地上樓地板面積',
+    '地下樓地板面積',
+    '總樓地板面積',
+    '總銷售面積',
+    '公設面積',
+    '容積坪效',
+    '土地坪效',
+  ]);
+
   const buildingSections = BUILDING_SHEET_ROWS.reduce<Array<{ title: string; rows: BuildingSheetRow[] }>>(
     (sections, row) => {
-      if (row.group || sections.length === 0) {
-        sections.push({ title: row.group || '其他', rows: [] });
+      const title = row.group && mergedSummaryGroups.has(row.group) ? summarySectionTitle : row.group;
+      if (title && (sections.length === 0 || sections[sections.length - 1].title !== title)) {
+        sections.push({ title, rows: [] });
+      } else if (sections.length === 0) {
+        sections.push({ title: '其他', rows: [] });
       }
       sections[sections.length - 1].rows.push(row);
       return sections;
@@ -374,20 +393,15 @@ const VolumeCalculator: React.FC = () => {
   );
   const buildingInputCells: Partial<Record<number, Partial<Record<BuildingValueKey, BuildingInputCell>>>> = {
     2: { a: { field: 'ownerShareRatio', inputType: 'percent' } },
-    6: {
-      a: { field: 'coverageRatio', inputType: 'percent' },
-    },
-    7: {
-      a: { field: 'floorAreaRatio', inputType: 'percent' },
-    },
-    8: {
-      a: { field: 'excavationRatio', inputType: 'percent' },
-    },
+    6: { a: { field: 'coverageRatio', inputType: 'percent' }, },
+    7: { a: { field: 'floorAreaRatio', inputType: 'percent' }, },
+    8: { a: { field: 'excavationRatio', inputType: 'percent' }, },
     11: { a: { field: 'roadWidth' } },
     14: { a: { field: 'legalArcadeArea' } },
-    18: { c: { field: 'transferBonusRatio', inputType: 'percent' } },
-    19: { c: { field: 'disasterBonusRatio', inputType: 'percent' } },
-    21: { c: { field: 'otherBonusRatio', inputType: 'percent' } },
+    17: { c: { field: 'transferBonusRatio', inputType: 'percent' } },
+    18: { c: { field: 'disasterBonusRatio', inputType: 'percent' } },
+    19: { c: { field: 'buildingUrbanRenewalBonusRatio', inputType: 'percent' } },
+    20: { c: { field: 'otherBonusRatio', inputType: 'percent' } },
     30: { b: { field: 'customCarParkingSpaces' } },
     32: { c: { field: 'carParkingAreaPerSpace' } },
     49: { a: { field: 'buildingDesignFloors' } },
@@ -399,7 +413,7 @@ const VolumeCalculator: React.FC = () => {
       return value;
     }
     const fieldValue = state[input.field];
-    const displayValue = input.inputType === 'percent' ? Number(fieldValue) * 100 : fieldValue;
+    const displayValue = input.inputType === 'percent' ? formatPercentInputValue(Number(fieldValue)) : fieldValue;
     const suffix = input.inputType === 'percent' ? '%' : input.field === 'roadWidth' ? 'm' : '';
     return (
       <div className="relative">
@@ -408,6 +422,7 @@ const VolumeCalculator: React.FC = () => {
           step="0.01"
           value={displayValue}
           onChange={(event) => handleInputChange(event, input.inputType)}
+          onFocus={selectNumberInput}
           name={input.field}
           className={`block w-full rounded-md border-gray-300 px-2 py-1.5 text-center text-sm shadow-sm focus:border-primary focus:ring-primary ${suffix ? 'pr-7' : ''}`}
         />
@@ -445,8 +460,9 @@ const VolumeCalculator: React.FC = () => {
                       type={field.inputType === 'text' ? 'text' : 'number'}
                       step="0.01"
                       name={field.name}
-                      value={field.inputType === 'percent' ? Number(state[field.name]) * 100 : state[field.name]}
+                      value={field.inputType === 'percent' ? formatPercentInputValue(Number(state[field.name])) : state[field.name]}
                       onChange={(event) => handleInputChange(event, field.inputType)}
+                      onFocus={field.inputType === 'text' ? undefined : selectNumberInput}
                       className="block h-11 w-full rounded-lg border border-gray-300 bg-slate-50 px-3 hover:bg-white focus:border-primary focus:ring-primary sm:text-sm"
                     />
                   </div>
@@ -648,6 +664,7 @@ const VolumeCalculator: React.FC = () => {
                                       step="0.01"
                                       value={formatSmart(rules[row.ruleKey] * 100)}
                                       onChange={(e) => handleRulePercentInputChange(row.ruleKey as RuleKey, e.target.value)}
+                                      onFocus={selectNumberInput}
                                       className="block w-full rounded-md border-gray-300 px-3 py-2 pr-8 text-center shadow-sm focus:border-primary focus:ring-primary sm:text-sm"
                                     />
                                     <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-slate-500">%</span>

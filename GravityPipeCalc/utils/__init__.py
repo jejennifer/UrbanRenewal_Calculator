@@ -1,3 +1,0 @@
-"""
-GravityPipeCalc utils package
-"""

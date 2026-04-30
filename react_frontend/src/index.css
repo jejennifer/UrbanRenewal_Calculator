@@ -156,6 +156,10 @@ body {
   width: max-content;
 }
 
+.building-section-table-full {
+  width: 100%;
+}
+
 .building-section-table th,
 .building-section-table td {
   border: 1px solid rgb(226 232 240);

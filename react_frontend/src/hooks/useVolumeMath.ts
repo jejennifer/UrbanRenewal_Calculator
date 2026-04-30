@@ -14,7 +14,7 @@ export const useVolumeMath = (state: VolumeCalcState): VolumeCalcResults => {
     const statutoryVolume = state.siteArea * statutoryFAR;
 
     // 4. 獎勵容積總合 (C19) area = 基準容積 * (防災 + 都市更新 + 其他)
-    const bonusRatioSum = state.disasterBonusRatio + state.urbanRenewalBonusRatio + state.otherBonusRatio;
+    const bonusRatioSum = state.disasterBonusRatio + state.buildingUrbanRenewalBonusRatio + state.otherBonusRatio;
     const totalBonusArea = statutoryVolume * bonusRatioSum;
 
     // 5. 允建總容積 (C20) = 基準容積 + 容積移轉面積 + 獎勵容積面積
