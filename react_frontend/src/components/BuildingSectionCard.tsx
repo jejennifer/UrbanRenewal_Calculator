@@ -25,8 +25,11 @@ const BuildingSectionCard = ({ section, leadingSection, getValue, renderValue }:
   const isAllowedVolumeSection = section.title === '允建總容積';
   const isBuildingSiteSection = section.title === '建築基地';
   const isAboveGroundAreaSection = section.title === '地上層建築面積';
-  const hidesHeaderAndValueD = isAllowedVolumeSection || isBuildingSiteSection || isAboveGroundAreaSection;
+  const isSummarySection = section.title === '樓地板面積與坪效';
+  const isProductOverviewSection = section.title === '產品概述';
+  const hidesHeaderAndValueD = isAllowedVolumeSection || isBuildingSiteSection || isAboveGroundAreaSection || isSummarySection || isProductOverviewSection;
 
+  const mergedValueRows = new Set([50, 51, 52]);
   const headers = isProjectInfoSection
     ? ['項目', '數值一', '數值三']
     : FULL_HEADERS;
@@ -114,17 +117,6 @@ const BuildingSectionCard = ({ section, leadingSection, getValue, renderValue }:
       </div>
       <div className="overflow-x-auto">
         <table className="building-section-table building-section-table-full w-full table-auto text-sm">
-          {!isShareSection && !isProjectInfoSection && !hidesHeaderAndValueD && (
-            <thead className="bg-slate-50">
-              <tr>
-                {headers.map((header) => (
-                  <th key={header} className="px-5 py-3 text-center font-medium tracking-wider text-slate-500 whitespace-nowrap">
-                    {header}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-          )}
           <tbody className="divide-y divide-gray-200 bg-white">
             {isProjectInfoSection && leadingSection && (
               <>
@@ -145,21 +137,34 @@ const BuildingSectionCard = ({ section, leadingSection, getValue, renderValue }:
             )}
             {section.rows.map((row) => {
               const value = getValue(row);
+              const isMergedRow = mergedValueRows.has(row.row);
               return (
                 <tr key={row.row} className="hover:bg-slate-50">
                   <td className={cellClassName}>{getRowLabel(row)}</td>
-                  <td className={cellClassName}>{renderValue(row, 'a', value.a)}</td>
-                  {isProjectInfoSection && (
-                    <td className={cellClassName}>{renderValue(row, 'c', value.c)}</td>
-                  )}
-                  {!isShareSection && !isProjectInfoSection && (
+                  {isMergedRow ? (
                     <>
-                      <td className="px-5 py-3 text-center text-slate-700">{renderValue(row, 'b', value.b)}</td>
-                      <td className="px-5 py-3 text-center text-slate-700">{renderValue(row, 'c', value.c)}</td>
+                      <td className={cellClassName} colSpan={3}>{renderValue(row, 'a', value.a)}</td>
                       {!hidesHeaderAndValueD && (
                         <td className="px-5 py-3 text-center text-slate-700">{renderValue(row, 'd', value.d)}</td>
                       )}
                       <td className="px-5 py-3 text-left text-slate-700">{row.note}</td>
+                    </>
+                  ) : (
+                    <>
+                      <td className={cellClassName}>{renderValue(row, 'a', value.a)}</td>
+                      {isProjectInfoSection && (
+                        <td className={cellClassName}>{renderValue(row, 'c', value.c)}</td>
+                      )}
+                      {!isShareSection && !isProjectInfoSection && (
+                        <>
+                          <td className="px-5 py-3 text-center text-slate-700">{renderValue(row, 'b', value.b)}</td>
+                          <td className="px-5 py-3 text-center text-slate-700">{renderValue(row, 'c', value.c)}</td>
+                          {!hidesHeaderAndValueD && (
+                            <td className="px-5 py-3 text-center text-slate-700">{renderValue(row, 'd', value.d)}</td>
+                          )}
+                          <td className="px-5 py-3 text-left text-slate-700">{row.note}</td>
+                        </>
+                      )}
                     </>
                   )}
                 </tr>

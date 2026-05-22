@@ -301,27 +301,28 @@ const VolumeCalculator: React.FC = () => {
       case 28:
         return { a: `${formatSmart(c26)} ㎡`, b: `= ${formatSmart(d26)} 坪`, c: formatPercent(state.rainShieldRatio), d: '' };
       case 29:
-        return { a: formatSmart(c27), b: formatSmart(d27), c: formatSmart(e27), d: '' };
+        return { a: `法定 ${formatSmart(c27)} 位`, b: `自設 ${formatSmart(d27)} 位`, c: `合計 ${formatSmart(e27)} 位`, d: '' };
       case 30:
-        return { a: formatSmart(c28), b: formatSmart(d28), c: formatSmart(e28), d: '' };
+        return { a: `法定 ${formatSmart(c28)} 位`, b: `自設 ${formatSmart(d28)} 位`, c: `合計 ${formatSmart(e28)} 位`, d: '' };
       case 31:
-        return { a: formatSmart(c29), b: formatSmart(d29), c: formatSmart(state.carParkingAreaPerSpace), d: '' };
+        
+        return { a: `${formatSmart(c29)} ㎡`, b: `= ${formatSmart(d29)} 坪`, c:  `${formatSmart(state.carParkingAreaPerSpace)}㎡`, d: '' };
       case 32:
-        return { a: formatSmart(c30), b: formatSmart(d30), c: formatSmart(state.scooterParkingAreaPerSpace), d: '' };
+        return { a: `${formatSmart(c30)} ㎡`, b: `= ${formatSmart(d30)} 坪`, c: `${formatSmart(state.scooterParkingAreaPerSpace)}㎡`, d: '' };
       case 33:
-        return { a: formatSmart(c31), b: formatSmart(d31), c: formatSmart(state.bikeParkingAreaPerSpace), d: '' };
+        return { a: `${formatSmart(c31)} ㎡`, b: `= ${formatSmart(d31)} 坪`, c: `${formatSmart(state.bikeParkingAreaPerSpace)}㎡`, d: '' };
       case 34:
-        return { a: formatSmart(c32), b: formatSmart(d32), c: formatSmart(e32), d: '' };
+        return { a: `${formatSmart(c32)} ㎡`, b: `= ${formatSmart(d32)} 坪`, c: `地下 ${formatSmart(e32)} 層`, d: '' };
       case 35:
-        return { a: formatSmart(c33), b: formatSmart(d33), c: '', d: '' };
+        return { a: `${formatSmart(c33)} ㎡`, b: `= ${formatSmart(d33)} 坪`, c: '', d: '' };
       case 36:
-        return { a: formatSmart(c34), b: formatSmart(d34), c: formatPercent(state.basementMachineRoomRatio), d: '' };
+        return { a: `${formatSmart(c34)} ㎡`, b: `= ${formatSmart(d34)} 坪`, c: formatPercent(state.basementMachineRoomRatio), d: '' };
       case 37:
-        return { a: formatSmart(c35), b: formatSmart(d35), c: e35, d: formatPercent(f35) };
+        return { a: `${formatSmart(c35)} ㎡`, b: `= ${formatSmart(d35)} 坪`, c: e35, d: formatPercent(f35) };
       case 38:
-        return { a: formatSmart(c36), b: formatSmart(d36), c: '', d: '' };
+        return { a: `${formatSmart(c36)} ㎡`, b: `= ${formatSmart(d36)} 坪`, c: '', d: '' };
       case 39:
-        return { a: formatSmart(c37), b: formatSmart(d37), c: '', d: '' };
+        return { a: `${formatSmart(c37)} 層`, b: `取整數 ${formatSmart(d37)} 層`, c: '', d: '' };
       case 40:
         return { a: `${formatSmart(c38)} ㎡`, b: `= ${formatSmart(d38)} 坪`, c: '', d: '' };
       case 41:
@@ -329,7 +330,7 @@ const VolumeCalculator: React.FC = () => {
       case 42:
         return { a: `${formatSmart(c40)} ㎡`, b: `= ${formatSmart(d40)} 坪`, c: '', d: '' };
       case 43:
-        return { a: `${formatSmart(c41)} ㎡`, b: `= ${formatSmart(d41)} 坪`, c: formatSmart(e41), d: '' };
+        return { a: `${formatSmart(c41)} ㎡`, b: `= ${formatSmart(d41)} 坪`, c: `${formatSmart(e41)} 坪`, d: '' };
       case 44:
         return { a: `${formatSmart(c42)} ㎡`, b: `= ${formatSmart(d42)} 坪`, c: formatPercent(e42), d: '' };
       case 45:
@@ -337,19 +338,19 @@ const VolumeCalculator: React.FC = () => {
       case 46:
         return { a: '' , b: '', c: formatSmart(c44), d: '' };
       case 47:
-        return { a: formatSmart(c45), b: formatSmart(d45), c: '', d: '' };
+        return { a: `${formatSmart(c45)} 層`, b: `取整數 ${formatSmart(d45)} 層`, c: '', d: '' };
       case 48:
-        return { a: formatSmart(state.buildingDesignFloors), b: formatSmart(d46), c: '', d: '' };
+        return { a: formatSmart(state.buildingDesignFloors), b: `坪數規劃： ${formatSmart(d46)}`, c: '', d: '' };
       case 49:
-        return { a: formatSmart(state.unitsPerTypicalFloor), b: formatSmart(d47), c: formatSmart(e47), d: '' };
+        return { a: formatSmart(state.unitsPerTypicalFloor), b: `${formatSmart(d47)} 坪`, c: `每戶 ${formatSmart(e47)} 坪`, d: '' };
       case 50:
-        return { a: formatSmart(c48), b: '', c: '', d: '' };
+        return { a: `${formatSmart(c48)} 戶`, b: '', c: '', d: '' };
       case 51:
-        return { a: formatSmart(c49), b: '', c: '', d: '' };
+        return { a: `${formatSmart(c49)} 位`, b: '', c: '', d: '' };
       case 52:
-        return { a: formatSmart(c50), b: '', c: '', d: '' };
+        return { a: `${formatSmart(c50)} 位`, b: '', c: '', d: '' };
       case 53:
-        return { a: formatSmart(c51), b: '', c: formatSmart(e51), d: '' };
+        return { a: `${formatSmart(c51)} 位`, b: '', c: `${formatSmart(e51)} 位/戶`, d: '' };
       default:
         return { a: '', b: '', c: '', d: '' };
     }
@@ -402,10 +403,11 @@ const VolumeCalculator: React.FC = () => {
     18: { c: { field: 'disasterBonusRatio', inputType: 'percent' } },
     19: { c: { field: 'buildingUrbanRenewalBonusRatio', inputType: 'percent' } },
     20: { c: { field: 'otherBonusRatio', inputType: 'percent' } },
-    30: { b: { field: 'customCarParkingSpaces' } },
-    32: { c: { field: 'carParkingAreaPerSpace' } },
-    49: { a: { field: 'buildingDesignFloors' } },
-    50: { a: { field: 'unitsPerTypicalFloor' } },
+    29: { b: { field: 'customCarParkingSpaces' } },
+    30: { b: { field: 'extraScooterBikeSpaces' } },
+    31: { c: { field: 'carParkingAreaPerSpace' } },
+    48: { a: { field: 'buildingDesignFloors' } },
+    49: { a: { field: 'unitsPerTypicalFloor' } },
   };
   const renderBuildingValue = (row: BuildingSheetRow, key: BuildingValueKey, value: string) => {
     const input = buildingInputCells[row.row]?.[key];
@@ -415,20 +417,30 @@ const VolumeCalculator: React.FC = () => {
     const fieldValue = state[input.field];
     const displayValue = input.inputType === 'percent' ? formatPercentInputValue(Number(fieldValue)) : fieldValue;
     const suffix = input.inputType === 'percent' ? '%' : input.field === 'roadWidth' ? 'm' : '';
+    const hasCountSuffix = ['customCarParkingSpaces', 'extraScooterBikeSpaces'].includes(input.field);
+    const isCarAreaField = input.field === 'carParkingAreaPerSpace';
+    const isDesignFloorField = input.field === 'buildingDesignFloors';
+    const isSingleFloorUnitsField = input.field === 'unitsPerTypicalFloor';
+    const prefixText = isSingleFloorUnitsField ? '假設單層' : hasCountSuffix ? '自設' : '';
+    const suffixText = isDesignFloorField ? '層' : isSingleFloorUnitsField ? '戶' : hasCountSuffix ? '位' : isCarAreaField ? '㎡' : suffix;
+
     return (
-      <div className="relative">
-        <input
-          type="number"
-          step="0.01"
-          value={displayValue}
-          onChange={(event) => handleInputChange(event, input.inputType)}
-          onFocus={selectNumberInput}
-          name={input.field}
-          className={`block w-full rounded-md border-gray-300 px-2 py-1.5 text-center text-sm shadow-sm focus:border-primary focus:ring-primary ${suffix ? 'pr-7' : ''}`}
-        />
-        {suffix && (
-          <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-sm font-medium text-slate-500">{suffix}</span>
-        )}
+      <div className="flex items-center justify-center gap-2">
+        {prefixText && <span className="text-sm font-medium text-slate-600">{prefixText}</span>}
+        <div className="relative flex-1 min-w-[4rem]">
+          <input
+            type="number"
+            step="0.01"
+            value={displayValue}
+            onChange={(event) => handleInputChange(event, input.inputType)}
+            onFocus={selectNumberInput}
+            name={input.field}
+            className={`block w-full rounded-md border-gray-300 px-2 py-1.5 text-center text-sm shadow-sm focus:border-primary focus:ring-primary ${suffixText ? 'pr-7' : ''}`}
+          />
+          {suffixText && (
+            <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-sm font-medium text-slate-500">{suffixText}</span>
+          )}
+        </div>
       </div>
     );
   };
